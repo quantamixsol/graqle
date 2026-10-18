@@ -7184,11 +7184,32 @@ class KogniDevServer(PerSessionStateMixin):
         # CR-008: route through status-aware save. NO_GRAPH_FILE (Neo4j-only
         # sessions) and OK both count as "recorded" — the in-memory mutation
         # already succeeded and any backend driver has already persisted it.
+        # LEARN-01: write through to Neo4j when backend-backed; without a
+        # durable path the pick is not recorded.
+        _backend_persisted = False
+        if getattr(graph, "_neo4j_connector", None) is not None:
+            try:
+                _pp_nodes = [pause_id] + ([bucket_id] if task_hash else [])
+                _pp_edges = [f"e_{bucket_id}_{pause_id}"] if task_hash else []
+                _backend_persisted = self._persist_learn_to_backend(
+                    graph, node_ids=_pp_nodes, edge_ids=_pp_edges
+                )
+            except Exception as _be_exc:  # noqa: BLE001
+                return json.dumps({
+                    "recorded": False, "kind": "pause_pick",
+                    "error_code": "SAVE_FAILED",
+                    "message": f"Neo4j backend persist failed: {type(_be_exc).__name__}",
+                })
+
         # CR-008: coerce legacy 2-tuple mocks before reading .recorded.
         _save_result = self._coerce_save_result(self._save_graph(graph))
         if not _save_result.recorded:
             return json.dumps(
                 self._learn_response_for_save_failure(_save_result, "kind", "pause_pick")
+            )
+        if not self._learn_is_durable(_save_result, _backend_persisted):
+            return json.dumps(
+                self._learn_response_for_no_durable_backend("kind", "pause_pick")
             )
 
         return json.dumps({
@@ -7198,7 +7219,7 @@ class KogniDevServer(PerSessionStateMixin):
             "task_hash": task_hash,
             "dedup": False,
             "retry_attempts": _save_result.retries,
-            "persistence": _save_result.status.value,
+            "persistence": "neo4j" if _backend_persisted else _save_result.status.value,
         })
 
     async def _handle_learn_outcome(self, args: dict[str, Any]) -> str:
@@ -7370,6 +7391,10 @@ class KogniDevServer(PerSessionStateMixin):
                 return json.dumps(
                     self._learn_response_for_save_failure(_save_result, "mode", "outcome")
                 )
+            if not self._learn_is_durable(_save_result, _backend_persisted):
+                return json.dumps(
+                    self._learn_response_for_no_durable_backend("mode", "outcome")
+                )
             _retries = _save_result.retries
             _persistence = (
                 "neo4j" if _backend_persisted else _save_result.status.value
@@ -7457,6 +7482,10 @@ class KogniDevServer(PerSessionStateMixin):
             return json.dumps(
                 self._learn_response_for_save_failure(_save_result, "mode", "entity")
             )
+        if not self._learn_is_durable(_save_result, _backend_persisted):
+            return json.dumps(
+                self._learn_response_for_no_durable_backend("mode", "entity")
+            )
 
         return json.dumps({
             "recorded": True,
@@ -7468,7 +7497,7 @@ class KogniDevServer(PerSessionStateMixin):
             "auto_edges": auto_edges,
             "total_nodes": len(graph.nodes),
             "retry_attempts": _save_result.retries,
-            "persistence": _save_result.status.value,
+            "persistence": "neo4j" if _backend_persisted else _save_result.status.value,
         })
 
     async def _handle_learn_knowledge(self, args: dict[str, Any]) -> str:
@@ -7536,6 +7565,10 @@ class KogniDevServer(PerSessionStateMixin):
             return json.dumps(
                 self._learn_response_for_save_failure(_save_result, "mode", "knowledge")
             )
+        if not self._learn_is_durable(_save_result, _backend_persisted):
+            return json.dumps(
+                self._learn_response_for_no_durable_backend("mode", "knowledge")
+            )
 
         return json.dumps({
             "recorded": True,
@@ -7547,7 +7580,7 @@ class KogniDevServer(PerSessionStateMixin):
             "auto_edges": auto_edges,
             "total_nodes": len(graph.nodes),
             "retry_attempts": _save_result.retries,
-            "persistence": _save_result.status.value,
+            "persistence": "neo4j" if _backend_persisted else _save_result.status.value,
         })
 
     async def _handle_reload(self, args: dict[str, Any]) -> str:
@@ -12298,6 +12331,35 @@ class KogniDevServer(PerSessionStateMixin):
             "message": "KG save failed (see server logs for detail).",
             "retry_attempts": result.retries,
             "detail": result.detail,
+        }
+
+    @staticmethod
+    def _learn_is_durable(result: SaveGraphResult, backend_persisted: bool) -> bool:
+        """LEARN-01: ``recorded: true`` must mean durable.
+
+        Durable = bytes hit the graph file (``OK``) or the Neo4j write-through
+        ran. ``NO_GRAPH_FILE`` with no backend write is in-memory only.
+        """
+        return result.status is SaveStatus.OK or backend_persisted
+
+    @staticmethod
+    def _learn_response_for_no_durable_backend(
+        mode_or_kind_field: str, mode_or_kind_value: str,
+    ) -> dict[str, Any]:
+        """LEARN-01: response when a learn has no durable store to write to."""
+        return {
+            "recorded": False,
+            mode_or_kind_field: mode_or_kind_value,
+            "error_code": "NO_DURABLE_BACKEND",
+            "reason": (
+                "No graph file and no Neo4j connector: the learned node exists "
+                "in memory only and would be lost on restart."
+            ),
+            "message": (
+                "graq_learn not recorded: no durable persistence path "
+                "(configure a JSON graph file or a Neo4j backend)."
+            ),
+            "persistence": "NONE",
         }
 
     def _persist_learn_to_backend(

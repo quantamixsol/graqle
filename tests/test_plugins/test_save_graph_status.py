@@ -377,21 +377,22 @@ class TestHandlerKnowledgeRouting:
         return json.loads(raw)
 
     def test_neo4j_session_reports_recorded_true_not_collision(self) -> None:
-        """THE HEADLINE BUG: Neo4j-backed session (no JSON file) used to
-        return WRITE_COLLISION. After CR-008 it MUST report
-        ``recorded: True`` with ``persistence: NO_GRAPH_FILE``.
+        """CR-008: a session with no JSON file must not report WRITE_COLLISION.
+
+        LEARN-01 supersedes the old ``recorded: True``: with neither a graph
+        file nor a Neo4j connector (this stub) nothing is durable, so the
+        learn is ``recorded: False`` with ``NO_DURABLE_BACKEND`` — never a
+        phantom collision. The Neo4j-connector success path is covered in
+        ``test_learn_durable_persistence.py``.
         """
         server = _server_with_stub_graph(graph_file=None)
         response = self._call(server)
 
-        assert response["recorded"] is True, (
-            "Neo4j-backed graq_learn must succeed; the in-memory mutation "
-            "already happened and the backend driver persisted it. "
-            f"Got: {response!r}"
-        )
+        assert response["recorded"] is False
+        assert response["error_code"] == "NO_DURABLE_BACKEND"
+        assert response["reason"]
         assert response["mode"] == "knowledge"
-        assert response["persistence"] == "NO_GRAPH_FILE"
-        assert "error_code" not in response
+        assert response["persistence"] == "NONE"
         # In-memory graph still got the node
         assert len(server._graph.nodes) == 1
 
@@ -450,10 +451,10 @@ class TestHandlerEntityRouting:
             "connects_to": [],
         })
         response = json.loads(asyncio.run(coro))
-        assert response["recorded"] is True
+        # LEARN-01: no graph file and no connector -> not durable.
+        assert response["recorded"] is False
         assert response["mode"] == "entity"
-        assert response["persistence"] == "NO_GRAPH_FILE"
-        assert "error_code" not in response
+        assert response["error_code"] == "NO_DURABLE_BACKEND"
 
 
 class TestHandlerOutcomeRouting:
@@ -471,10 +472,10 @@ class TestHandlerOutcomeRouting:
             "create_lesson": True,
         })
         response = json.loads(asyncio.run(coro))
-        assert response["recorded"] is True
+        # LEARN-01: no graph file and no connector -> not durable.
+        assert response["recorded"] is False
         assert response["mode"] == "outcome"
-        # NO_GRAPH_FILE on Neo4j-backed → persistence reports the status
-        assert response["persistence"] == "NO_GRAPH_FILE"
+        assert response["error_code"] == "NO_DURABLE_BACKEND"
 
 
 # ── 5. Regression guard: WRITE_COLLISION must still appear for the real case ──
@@ -519,7 +520,9 @@ class TestCollisionRegressionGuard:
             "report WRITE_COLLISION just because there is no JSON file. "
             f"Got: {response!r}"
         )
-        assert response["recorded"] is True
+        # LEARN-01: not a collision, but also not durable.
+        assert response["recorded"] is False
+        assert response["error_code"] == "NO_DURABLE_BACKEND"
 
 
 # ── 6. Back-compat coercion: legacy tuple mocks still work ──────────
