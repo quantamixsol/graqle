@@ -36,13 +36,30 @@ def test_learn_knowledge_survives_scanned_edge_key_property(tmp_path) -> None:
     graph.nodes["a"].outgoing_edges.append("e1")
     graph.nodes["b"].incoming_edges.append("e1")
 
-    # Write the fixture via node_link_data directly (not graph.to_json(),
-    # which would also embed this worktree's embedding-model provenance and
-    # could spuriously collide with the CLI's own config load) -- this still
-    # exercises the exact to_networkx() path the fix changes.
-    import networkx as nx
-    data = nx.node_link_data(graph.to_networkx(), edges="links")
-    graph_path.write_text(json.dumps(data, indent=2, default=str), encoding="utf-8")
+    # Hand-written node-link JSON with a RAW 'key' edge attribute, as a scanner
+    # emits it (non-multigraph, so networkx keeps 'key' as a plain attribute).
+    # It must NOT be built via graph.to_networkx(): that is the code under test,
+    # and going through it would hide the collision.
+    data = {
+        "directed": True,
+        "multigraph": False,
+        "graph": {},
+        "nodes": [
+            {"id": nid, "label": n.label, "type": n.entity_type, "description": n.description}
+            for nid, n in graph.nodes.items()
+        ],
+        "links": [
+            {
+                "source": "a",
+                "target": "b",
+                "relationship": "RELATED_TO",
+                "weight": 1.0,
+                "key": "scanned-key-value",
+                "custom": "kept",
+            }
+        ],
+    }
+    graph_path.write_text(json.dumps(data, indent=2), encoding="utf-8")
 
     result = runner.invoke(learn_app, [
         "knowledge", "GraQle is a knowledge graph SDK",
