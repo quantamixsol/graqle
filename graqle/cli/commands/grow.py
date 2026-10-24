@@ -24,6 +24,9 @@ Usage:
                                      # this ref via `git show`, not the
                                      # working tree (default HEAD)
     graq grow --cloud-sync          # Also sync the merged graph to cloud
+    graq grow --no-local-embed      # Skip the local .npz cache update
+                                     # (Neo4j-backed deployments keep
+                                     # vectors in Neo4j)
 """
 
 # ── graqle:intelligence ──
@@ -199,6 +202,18 @@ def _rel_posix(path: Path, root: Path) -> str:
         return path.resolve().relative_to(root.resolve()).as_posix()
     except ValueError:
         return path.as_posix()
+
+
+def _flag(value: object) -> bool:
+    """Coerce a possibly-unfilled Typer option to a plain bool.
+
+    Typer fills these in when the command is invoked from the CLI, but a
+    direct Python call (as the test suite does for ``grow_command``) leaves
+    the ``OptionInfo`` sentinel in place. ``OptionInfo`` is truthy, so a
+    naive ``bool()`` would read an unsupplied flag as enabled (CR-GROW-03:
+    this previously made every direct call silently skip local embedding).
+    """
+    return value is True
 
 
 def _incremental_scan(
@@ -608,6 +623,13 @@ def grow_command(
         help="Embed new chunks so they're queryable by reasoning (default: on). "
              "Incremental — only changed nodes are re-embedded.",
     ),
+    no_local_embed: bool = typer.Option(
+        False, "--no-local-embed",
+        help="Skip the local .graqle/chunk_embeddings.npz update entirely "
+             "(for Neo4j-backed deployments that keep vectors in Neo4j via "
+             "--backend neo4j, where a local cache is redundant). Does not "
+             "affect Neo4j chunk embedding, which --embed/--no-embed controls.",
+    ),
     since: str | None = typer.Option(
         None, "--since",
         help="Diff baseline SHA/ref for the incremental scan (default: HEAD~1). "
@@ -654,6 +676,10 @@ def grow_command(
         graq grow --no-embed
 
     \b
+    Neo4j-backed deployment, skip the local .npz cache entirely:
+        graq grow --backend neo4j --no-local-embed
+
+    \b
     Force a specific backend:
         graq grow --backend neo4j
 
@@ -663,6 +689,13 @@ def grow_command(
     """
     if full and (since or ref):
         raise typer.BadParameter("--full cannot be combined with --since/--ref")
+
+    # CR-GROW-03: grow_command is also called directly (every existing test
+    # in this module does so), which does not go through Typer/Click -- the
+    # unfilled typer.Option(False, ...) default then arrives as the
+    # (truthy) OptionInfo sentinel, which would wrongly select
+    # --no-local-embed and silently skip local embedding on every such call.
+    no_local_embed = _flag(no_local_embed)
 
     root = Path(".").resolve()
     start = time.perf_counter()
@@ -828,8 +861,18 @@ def grow_command(
             new_nodes, new_links, new_node_ids, embed=embed, config=config,
             quiet=quiet,
         ))
-    if embed and new_node_ids:
+    if embed and new_node_ids and not no_local_embed:
         _embed_local(graph_path, new_node_ids, quiet=quiet)
+    elif not quiet:
+        # CR-GROW-03 requirement 3: the summary always states what happened
+        # to local embedding, not just silently nothing.
+        if no_local_embed:
+            reason = "--no-local-embed"
+        elif not embed:
+            reason = "--no-embed"
+        else:
+            reason = "no changed nodes"
+        console.print(f"[dim]Local embedding: skipped ({reason})[/dim]")
 
     if neo4j_chunk_embed_failed:
         # CR-GROW-02 Required change 2: a chunk that still fails to embed

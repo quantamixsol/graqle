@@ -120,6 +120,9 @@ class TestGrowSurface:
         params = inspect.signature(grow_command).parameters
         assert "embed" in params, "grow_command must expose an `embed` option"
         assert "backend" in params, "grow_command must expose a `backend` option"
+        assert "no_local_embed" in params, (
+            "grow_command must expose a `--no-local-embed` option (CR-GROW-03)"
+        )
         # The param defaults are typer OptionInfo objects; the real default
         # value is on .default of the OptionInfo.
         embed_default = getattr(params["embed"].default, "default", params["embed"].default)
@@ -147,7 +150,7 @@ def _seed_graph_json(tmp_path):
 
 class TestGrowIntegration:
     def _run(self, monkeypatch, tmp_path, embed=True, backend="local",
-             new_nodes=None):
+             new_nodes=None, no_local_embed=False):
         monkeypatch.chdir(tmp_path)
         _seed_graph_json(tmp_path)
         new_nodes = new_nodes if new_nodes is not None else [
@@ -168,6 +171,7 @@ class TestGrowIntegration:
                             lambda *a, **k: embed_calls.__setitem__("neo4j", embed_calls["neo4j"] + 1))
         grow_mod.grow_command(quiet=True, full=False, config="graqle.yaml",
                               embed=embed, backend=backend,
+                              no_local_embed=no_local_embed,
                               since=None, ref=None, cloud_sync=False)
         return embed_calls
 
@@ -179,6 +183,37 @@ class TestGrowIntegration:
     def test_EG02_no_embed_skips_embed(self, monkeypatch, tmp_path):
         calls = self._run(monkeypatch, tmp_path, embed=False, backend="local")
         assert calls["local"] == 0
+
+    def test_CR_GROW_03_no_local_embed_never_calls_embed_local(self, monkeypatch, tmp_path):
+        """CR-GROW-03 Acceptance #1: --no-local-embed never calls _embed_local
+        (spy), even when --embed is on and the backend is neo4j."""
+        calls = self._run(monkeypatch, tmp_path, embed=True, backend="neo4j",
+                          no_local_embed=True)
+        assert calls["local"] == 0
+        # Neo4j chunk embedding (a separate path, controlled by --embed) is
+        # unaffected by --no-local-embed.
+        assert calls["neo4j"] == 1
+
+    def test_CR_GROW_03_no_local_embed_summary_line(self, monkeypatch, tmp_path, capsys):
+        """CR-GROW-03 requirement 3: the summary states local embedding was
+        skipped and why, instead of staying silent."""
+        monkeypatch.chdir(tmp_path)
+        _seed_graph_json(tmp_path)
+        new_nodes = [{"id": "new.py", "label": "new", "type": "PythonModule",
+                      "description": "new module"}]
+        monkeypatch.setattr(grow_mod, "_get_changed_files",
+                            lambda since=None, ref=None: ["new.py"])
+        monkeypatch.setattr(grow_mod, "_get_deleted_files",
+                            lambda since=None, ref=None: [])
+        monkeypatch.setattr(grow_mod, "_incremental_scan",
+                            lambda root, changed, ref=None: (new_nodes, []))
+        grow_mod.grow_command(quiet=False, full=False, config="graqle.yaml",
+                              embed=True, backend="local",
+                              no_local_embed=True,
+                              since=None, ref=None, cloud_sync=False)
+        out = capsys.readouterr().out
+        assert "Local embedding: skipped" in out
+        assert "--no-local-embed" in out
 
     def test_EG03_backend_neo4j_calls_write_neo4j(self, monkeypatch, tmp_path):
         calls = self._run(monkeypatch, tmp_path, embed=True, backend="neo4j")
