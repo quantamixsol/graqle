@@ -426,6 +426,78 @@ class TestGrowLastAndWriteFailure:
         assert exc_info.value.exit_code == 1
 
 
+# ───────── CR-GROW-02 AC2: persistent chunk-embed failure fails closed ─────
+class TestChunkEmbedFailCloses:
+    def test_persistent_chunk_embed_failure_exits_nonzero_and_skips_grow_last(
+        self, monkeypatch, tmp_path
+    ):
+        """_write_neo4j returning True (CR-GROW-02: a chunk failed to embed
+        after retries) must abort the grow before .graqle/grow_last is
+        recorded -- a scheduled/hook grow must not report false success."""
+        monkeypatch.chdir(tmp_path)
+        _seed_graph_json(tmp_path)
+        monkeypatch.setattr(grow_mod, "_get_changed_files",
+                            lambda since=None, ref=None: ["new.py"])
+        monkeypatch.setattr(grow_mod, "_get_deleted_files",
+                            lambda since=None, ref=None: [])
+        monkeypatch.setattr(
+            grow_mod, "_incremental_scan",
+            lambda root, changed, ref=None: (
+                [{"id": "new.py", "label": "new", "type": "PythonModule",
+                  "description": "new module"}],
+                [],
+            ),
+        )
+        monkeypatch.setattr(grow_mod, "_write_neo4j", lambda *a, **k: True)
+        monkeypatch.setattr(grow_mod, "_embed_local", lambda *a, **k: None)
+
+        with pytest.raises(typer.Exit) as exc_info:
+            grow_mod.grow_command(
+                quiet=True, full=False, config="graqle.yaml", embed=True,
+                backend="neo4j", since=None, ref=None, cloud_sync=False,
+            )
+        assert exc_info.value.exit_code == 1
+
+        grow_last = tmp_path / ".graqle" / "grow_last"
+        assert not grow_last.exists(), (
+            "grow_last must not be recorded when chunk embedding failed closed"
+        )
+        # The graph write itself still landed (work is never lost).
+        data = json.loads((tmp_path / "graqle.json").read_text(encoding="utf-8"))
+        assert "new.py" in {n["id"] for n in data["nodes"]}
+
+    def test_write_neo4j_failure_other_than_chunk_embed_still_records_grow_last(
+        self, monkeypatch, tmp_path
+    ):
+        """Only a per-chunk embedding failure (True return) fails closed --
+        the pre-existing graceful-but-loud paths (Neo4j unreachable, etc.,
+        False return) must keep recording grow_last (CR-GROW-01 behaviour)."""
+        monkeypatch.chdir(tmp_path)
+        _seed_graph_json(tmp_path)
+        monkeypatch.setattr(grow_mod, "_get_changed_files",
+                            lambda since=None, ref=None: ["new.py"])
+        monkeypatch.setattr(grow_mod, "_get_deleted_files",
+                            lambda since=None, ref=None: [])
+        monkeypatch.setattr(
+            grow_mod, "_incremental_scan",
+            lambda root, changed, ref=None: (
+                [{"id": "new.py", "label": "new", "type": "PythonModule",
+                  "description": "new module"}],
+                [],
+            ),
+        )
+        monkeypatch.setattr(grow_mod, "_write_neo4j", lambda *a, **k: False)
+        monkeypatch.setattr(grow_mod, "_embed_local", lambda *a, **k: None)
+
+        grow_mod.grow_command(
+            quiet=True, full=False, config="graqle.yaml", embed=True,
+            backend="neo4j", since=None, ref=None, cloud_sync=False,
+        )
+
+        grow_last = tmp_path / ".graqle" / "grow_last"
+        assert grow_last.exists()
+
+
 # ───────── --full cannot be combined with --since/--ref (N-1 coverage) ─────
 class TestFullSinceRefConflict:
     def test_full_and_since_raises_bad_parameter(self):

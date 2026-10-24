@@ -409,7 +409,7 @@ def _write_neo4j(
     embed: bool,
     config: str,
     quiet: bool,
-) -> None:
+) -> bool:
     """Write this grow's delta (not the whole graph) to Neo4j.
 
     CR-GROW-01: a single-file grow used to call ``connector.save()`` with
@@ -425,6 +425,20 @@ def _write_neo4j(
     Graceful-but-loud: if Neo4j is unreachable the caller still writes
     graqle.json, so work is never lost. Connection-unavailable is logged
     INFO once (not WARNING-per-grow) to avoid CI noise (§3.3a).
+
+    CR-GROW-02: chunk embedding is now content-hash-skipped and
+    bounded-concurrency (``Neo4jConnector.save_chunks``); unlike the rest of
+    this function, a chunk that still fails to embed after retries is
+    fail-closed — see ``Returns`` below.
+
+    Returns:
+        True if one or more chunks failed to embed after retries (CR-GROW-02
+        required change 2) — the caller (``grow_command``) must then exit
+        non-zero and skip recording ``.graqle/grow_last``, since the grow is
+        incomplete: some chunks are not queryable at their current content.
+        False in every other case, including "Neo4j unavailable" and
+        "embedding crashed outright", which stay graceful per CR-GROW-01 —
+        only a per-chunk failure reported by ``save_chunks`` fails closed.
     """
     try:
         from graqle.config.settings import GraqleConfig
@@ -451,7 +465,7 @@ def _write_neo4j(
             "wrote graqle.json only; new nodes not in Neo4j until reachable.",
             exc,
         )
-        return
+        return False
 
     # Build nodes/edges dicts keyed by id from this grow's delta only.
     nodes = {n["id"]: n for n in new_nodes if isinstance(n, dict) and "id" in n}
@@ -466,21 +480,39 @@ def _write_neo4j(
         logger.info(
             "Neo4j write unavailable (%s) — wrote graqle.json only.", exc
         )
-        return
+        return False
 
-    if embed:
-        try:
-            embed_fn = _make_redacting_embed_fn()
-            chunks_by_node = _chunks_for_nodes(nodes, new_node_ids)
-            written = connector.save_chunks(chunks_by_node, embed_fn=embed_fn)
-            if not quiet:
-                console.print(f"[dim]Neo4j: +{written} embedded chunk(s)[/dim]")
-        except Exception as exc:  # noqa: BLE001
-            logger.warning(
-                "Neo4j chunk embedding failed (%s: %s) — nodes/edges saved "
-                "but new chunks not embedded in Neo4j.",
-                type(exc).__name__, exc,
+    if not embed:
+        return False
+
+    try:
+        embed_fn = _make_redacting_embed_fn()
+        chunks_by_node = _chunks_for_nodes(nodes, new_node_ids)
+        stats: dict[str, int] = {}
+        written = connector.save_chunks(chunks_by_node, embed_fn=embed_fn, stats_out=stats)
+        unchanged = stats.get("unchanged", 0)
+        reembedded = stats.get("reembedded", 0)
+        failed = stats.get("failed", 0)
+        if not quiet:
+            console.print(
+                f"[dim]Neo4j: {written} chunk(s) — {reembedded} re-embedded, "
+                f"{unchanged} unchanged, {failed} failed[/dim]"
             )
+        if failed:
+            logger.error(
+                "grow: %d chunk(s) failed to embed after retries — not "
+                "marking this grow complete.",
+                failed,
+            )
+            return True
+        return False
+    except Exception as exc:  # noqa: BLE001
+        logger.warning(
+            "Neo4j chunk embedding failed (%s: %s) — nodes/edges saved "
+            "but new chunks not embedded in Neo4j.",
+            type(exc).__name__, exc,
+        )
+        return False
 
 
 def _chunks_for_nodes(
@@ -774,8 +806,6 @@ def grow_command(
             console.print(f"[red]Failed to write graqle.json: {exc}[/red]")
         raise typer.Exit(1) from exc
 
-    _record_grow_last(root, ref or "HEAD")
-
     # v0.63.0: embed new chunks + write configured backend so new code is
     # actually queryable by reasoning (the end-to-end auto-grow fix).
     # CR-GROW-01: both are now delta-scoped — new_node_ids only contains
@@ -792,13 +822,29 @@ def grow_command(
             f"(not removed from the graph): {', '.join(deleted_paths)}[/dim]"
         )
     resolved_backend = _resolve_backend(backend, config)
+    neo4j_chunk_embed_failed = False
     if resolved_backend == "neo4j":
-        _write_neo4j(
+        neo4j_chunk_embed_failed = bool(_write_neo4j(
             new_nodes, new_links, new_node_ids, embed=embed, config=config,
             quiet=quiet,
-        )
+        ))
     if embed and new_node_ids:
         _embed_local(graph_path, new_node_ids, quiet=quiet)
+
+    if neo4j_chunk_embed_failed:
+        # CR-GROW-02 Required change 2: a chunk that still fails to embed
+        # after retries must not be silently treated as "grown" -- the grow
+        # exits non-zero and .graqle/grow_last is not recorded, so a
+        # scheduled/hook grow escalates instead of reporting false success.
+        if not quiet:
+            console.print(
+                "[red]Neo4j chunk embedding failed for one or more chunks "
+                "after retries — grow not marked complete.[/red]"
+            )
+        logger.error("grow aborted: persistent Neo4j chunk embedding failure")
+        raise typer.Exit(1)
+
+    _record_grow_last(root, ref or "HEAD")
 
     elapsed = time.perf_counter() - start
 
