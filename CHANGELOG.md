@@ -15,6 +15,12 @@ All notable changes to GraQle are documented in this file.
   Team or Enterprise edition.
 
 ---
+## Unreleased (0.88.0 train)
+
+### Changed
+
+- **`graq grow`** (REL-088-P3, ports CR-GROW-01..03): incremental grow, chunk-hash comparison with batched embedding
+  on the Neo4j connector, and no implicit local rebuild.
 
 ## 0.87.0 — Decision Assurance Gate
 
