@@ -27,6 +27,12 @@ All notable changes to GraQle are documented in this file.
 
 - **`graq grow`** (REL-088-P3, ports CR-GROW-01..03): incremental grow, chunk-hash comparison with batched embedding
   on the Neo4j connector, and no implicit local rebuild.
+### Added
+
+- `graq doctor` now shows the detected edition in its header (for example `community edition`) on every run,
+  not only under `--verbose`. It reports the edition only; it grants no entitlement.
+
+---
 
 ## 0.87.0 — Decision Assurance Gate
 
