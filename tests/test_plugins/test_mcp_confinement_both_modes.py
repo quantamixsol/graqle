@@ -164,3 +164,13 @@ def test_hub_session_cannot_bind_to_another_projects_root(env):
     assert _init(c, (tmp / "pb").resolve(), extra).status_code == 403
     assert _init(c, tmp.resolve(), extra).status_code == 403
     assert _init(c, (tmp / "pa").resolve(), extra).status_code == 200
+
+
+@pytest.mark.parametrize("bad_args", [["x"], "x", 7])
+def test_non_object_tool_arguments_fail_closed(env, bad_args):
+    c, tmp, extra = env
+    h = _open(c, (tmp / "pa").resolve(), extra)
+    result = _call(c, h, "graq_read", bad_args)
+    assert result.get("isError"), result
+    assert "must be an object" in _text(result), result
+    assert "inside-a" not in json.dumps(result)
