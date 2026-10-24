@@ -269,9 +269,15 @@ class ChunkScorer:
         chunks/descriptions of ``changed_node_ids``, drops their stale cache
         rows via a boolean mask, concatenates, and writes atomically.
 
-        Self-heals on drift: if the resulting cache key-set diverges from the
-        graph's expected key-set beyond the applied delta, it falls back to a
-        full ``build_cache`` rebuild (correctness backstop).
+        CR-GROW-03: a missing, corrupt/unreadable, or drifted cache is never
+        an implicit trigger for a full ``build_cache`` rebuild inside
+        ``grow`` -- each of those cases is treated the same way: embed only
+        ``changed_node_ids`` on top of whatever base is available (empty, if
+        there is no usable cache yet) and save that partial result. A cache
+        that doesn't yet cover every node in the graph is an expected,
+        intermediate state, not an error; full coverage is only reached
+        through an explicit rebuild (e.g. `graq rebuild --re-embed --force`),
+        never as a side effect of an incremental `grow`.
 
         Args:
             graph: the loaded Graqle graph (has ``.nodes`` mapping).
@@ -279,47 +285,49 @@ class ChunkScorer:
 
         Returns:
             {"reembedded_nodes", "reembedded_chunks", "reembedded_descs",
-             "rebuilt_full"} counts for logging/telemetry.
+             "rebuilt_full"} counts for logging/telemetry. ``rebuilt_full``
+            is always 0 -- CR-GROW-03 removed every implicit-full-rebuild
+            path from this method.
         """
         cache_path = Path(".graqle/chunk_embeddings.npz")
 
-        # No cache yet (first grow) OR empty delta → defer to full build.
-        if not cache_path.exists():
-            self.build_cache(graph)
-            return {
-                "reembedded_nodes": len(changed_node_ids),
-                "reembedded_chunks": len(self._chunk_keys),
-                "reembedded_descs": len(self._desc_keys),
-                "rebuilt_full": 1,
-            }
         if not changed_node_ids:
             return {"reembedded_nodes": 0, "reembedded_chunks": 0,
                     "reembedded_descs": 0, "rebuilt_full": 0}
 
-        # ── Load existing cache ──────────────────────────────────────────
+        # ── Load existing cache, if any (CR-GROW-03: missing/corrupt cache
+        # is treated as an empty base, never an implicit full rebuild) ────
+        old_chunk_keys: list = []
+        old_chunk_node_ids: list = []
+        old_chunk_matrix = np.empty((0, 0))
+        old_desc_keys: list = []
+        old_desc_matrix = np.empty((0, 0))
+
         # NOTE: np.load returns a lazy NpzFile that keeps the underlying file
         # OPEN on Windows — that handle blocks the later os.replace onto the
         # same path (WinError 5). We eagerly copy every array out and close the
         # NpzFile before doing any writing.
-        try:
-            with np.load(str(cache_path), allow_pickle=True) as data:
-                old_chunk_keys = list(data["chunk_keys"])
-                old_chunk_node_ids = list(data["chunk_node_ids"])
-                old_chunk_matrix = np.array(data["chunk_matrix"])
-                old_desc_keys = (
-                    list(data["desc_keys"]) if "desc_keys" in data else []
+        if cache_path.exists():
+            try:
+                with np.load(str(cache_path), allow_pickle=True) as data:
+                    old_chunk_keys = list(data["chunk_keys"])
+                    old_chunk_node_ids = list(data["chunk_node_ids"])
+                    old_chunk_matrix = np.array(data["chunk_matrix"])
+                    old_desc_keys = (
+                        list(data["desc_keys"]) if "desc_keys" in data else []
+                    )
+                    old_desc_matrix = (
+                        np.array(data["desc_matrix"]) if "desc_matrix" in data
+                        else np.empty((0, 0))
+                    )
+            except Exception as e:
+                # Corrupt/unreadable cache (CR-GROW-03): embed only the
+                # changed nodes on an empty base, not a full rebuild.
+                logger.warning(
+                    "Embedding cache unreadable (%s) — embedding only the "
+                    "%d changed node(s), no full rebuild",
+                    e, len(changed_node_ids),
                 )
-                old_desc_matrix = (
-                    np.array(data["desc_matrix"]) if "desc_matrix" in data
-                    else np.empty((0, 0))
-                )
-        except Exception as e:
-            # Corrupt/unreadable cache → full rebuild (self-heal).
-            logger.warning("Embedding cache unreadable (%s) — full rebuild", e)
-            self.build_cache(graph)
-            return {"reembedded_nodes": len(changed_node_ids),
-                    "reembedded_chunks": len(self._chunk_keys),
-                    "reembedded_descs": len(self._desc_keys), "rebuilt_full": 1}
 
         changed = set(changed_node_ids)
 
@@ -399,38 +407,40 @@ class ChunkScorer:
         desc_keys = list(kept_desc_keys) + new_desc_keys
         desc_matrix = self._stack(kept_desc_matrix, new_desc_vecs)
 
-        # ── Drift check: expected key-set from graph vs cache key-set ─────
-        rebuilt_full = 0
+        # CR-GROW-03: a post-update key-set that diverges from the graph's
+        # full expected set (i.e. the cache doesn't yet cover every node) is
+        # logged for visibility only -- it is NOT an implicit trigger for a
+        # full `build_cache` rebuild inside `grow`. Coverage converges over
+        # successive incremental grows, or immediately via an explicit
+        # `graq rebuild --re-embed --force`.
         if self._drift_detected(graph, set(chunk_keys), set(desc_keys)):
-            logger.warning(
-                "Embedding cache drift detected after incremental update "
-                "— self-healing with full rebuild"
+            logger.info(
+                "Embedding cache covers a subset of the graph after this "
+                "incremental update (expected with CR-GROW-03 — no implicit "
+                "full rebuild; run `graq rebuild --re-embed --force` to "
+                "backfill full coverage)."
             )
-            self.build_cache(graph)
-            rebuilt_full = 1
-        else:
-            self._save_cache_atomic(
-                cache_path, chunk_keys, chunk_node_ids, chunk_matrix,
-                desc_keys, desc_matrix,
-            )
-            # Refresh in-memory state.
-            self._chunk_keys = chunk_keys
-            self._chunk_node_ids = chunk_node_ids
-            self._chunk_matrix = chunk_matrix
-            self._desc_keys = desc_keys
-            self._desc_matrix = desc_matrix
-            self._cache_loaded = True
+        self._save_cache_atomic(
+            cache_path, chunk_keys, chunk_node_ids, chunk_matrix,
+            desc_keys, desc_matrix,
+        )
+        # Refresh in-memory state.
+        self._chunk_keys = chunk_keys
+        self._chunk_node_ids = chunk_node_ids
+        self._chunk_matrix = chunk_matrix
+        self._desc_keys = desc_keys
+        self._desc_matrix = desc_matrix
+        self._cache_loaded = True
 
         logger.info(
-            "Incremental embed: %d node(s), +%d chunk(s), +%d desc(s)%s",
+            "Incremental embed: %d node(s), +%d chunk(s), +%d desc(s)",
             len(changed), len(new_chunk_keys), len(new_desc_keys),
-            " [full rebuild]" if rebuilt_full else "",
         )
         return {
             "reembedded_nodes": len(changed),
             "reembedded_chunks": len(new_chunk_keys),
             "reembedded_descs": len(new_desc_keys),
-            "rebuilt_full": rebuilt_full,
+            "rebuilt_full": 0,
         }
 
     @staticmethod
