@@ -101,14 +101,15 @@ def create_app(
     With *hub* (a ``ProjectHub``, CR-INFRA-02 PR-d) the app serves several
     projects instead: each session is bound to one project at ``initialize``.
 
-    Single-server mode (CR-INFRA-02e) requires *allowed_roots*: each session
-    binds its workspace root once at ``initialize`` and every tool call is
-    confined to it.
+    Both modes require *allowed_roots* (CR-INFRA-02e, CR-INFRA-02g): each
+    session binds its workspace root once at ``initialize`` and every tool call
+    is confined to it. In hub mode the root must also lie inside the root of
+    the project the session is bound to.
     """
     if (server is None) == (hub is None):
         raise HttpTransportConfigError("pass exactly one of server or hub")
-    if server is not None and not allowed_roots:
-        raise HttpTransportConfigError("a shared server needs allowed_roots (--allowed-roots)")
+    if not allowed_roots:  # both modes confine every session to a bound workspace root
+        raise HttpTransportConfigError("HTTP serving needs allowed_roots (--allowed-roots)")
     from starlette.applications import Starlette
     from starlette.requests import Request
     from starlette.responses import JSONResponse, Response
@@ -159,9 +160,13 @@ def create_app(
                 return JSONResponse(_rpc_error(-32600, "unknown project"), status_code=404)
         workspace_value = request.headers.get(WORKSPACE_HEADER, "")
         new_root: Path | None = None
-        if server is not None and message.get("method") == "initialize":
+        if message.get("method") == "initialize":
             try:
                 new_root = bind_root(workspace_value, allowed_roots or [])
+                if hub is not None:  # a session may only work inside the project it is bound to
+                    project_root = hub.root_of(requested_project)
+                    if not (new_root == project_root or project_root in new_root.parents):
+                        raise WorkspaceError("workspace root is outside the bound project's root")
             except WorkspaceError as exc:
                 return JSONResponse(_rpc_error(-32002, str(exc)), status_code=403)
             existing = sessions.get(request.headers.get(SESSION_HEADER, ""))
@@ -173,7 +178,7 @@ def create_app(
         if message.get("method") == "initialize":
             session_id = secrets.token_hex(16)
             sessions[session_id] = SessionState(
-                workspace_root=new_root, http_mode=server is not None
+                workspace_root=new_root, http_mode=True
             )
             if hub is not None:
                 session_projects[session_id] = requested_project
@@ -194,12 +199,11 @@ def create_app(
                 return JSONResponse(_rpc_error(-32002, "request names another project"), status_code=403)
 
         state = sessions[session_id]
-        # Single-server: the root bound at initialize. Hub (INFRA-02g): the bound
-        # project's own root. Either way every tool call is confined to it.
-        root = state.workspace_root if server is not None else hub.root_of(bound)
+        # Same confinement in single-server and hub mode (CR-INFRA-02g): one code path.
+        root = state.workspace_root
         if root is None:  # cannot happen after initialize; fail closed anyway
             return JSONResponse(_rpc_error(-32002, "workspace root not bound"), status_code=403)
-        if server is not None and workspace_value:
+        if workspace_value:
             try:
                 if bind_root(workspace_value, allowed_roots or []) != root:
                     raise WorkspaceError("workspace root is already bound and cannot change")
@@ -317,5 +321,5 @@ def run_http(
 
     token = resolve_auth_token(host, token_env)  # raises before anything binds
     app = create_app(server, host=host, token=token, hub=hub, allowed_roots=allowed_roots)
-    set_http_serving(server is not None)
+    set_http_serving(True)
     uvicorn.run(app, host=host, port=port, log_level="info")

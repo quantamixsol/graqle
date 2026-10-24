@@ -290,7 +290,7 @@ def mcp_serve(
     allowed_roots: str = typer.Option(
         None, "--allowed-roots",
         help="http only: comma-separated directories a session's workspace root must lie in "
-        "(required for a single shared server)",
+        "(required for a single shared server and for --projects)",
     ),
 ) -> None:
     """Start the GraQle MCP development server (stdio transport by default).
@@ -358,10 +358,9 @@ def mcp_serve(
             except HubConfigError as exc:
                 console.print(f"[red]{exc}[/red]")
                 raise typer.Exit(2)
-            run_http(host=host, port=port, hub=hub)
-            return
         from graqle.plugins.mcp_workspace import WorkspaceError, parse_allowed_roots
 
+        # CR-INFRA-02g: hub mode needs --allowed-roots exactly like single-server mode.
         if not allowed_roots:
             console.print("[red]--transport http needs --allowed-roots PATH[,PATH...] (CR-INFRA-02e).[/red]")
             raise typer.Exit(2)
@@ -370,6 +369,9 @@ def mcp_serve(
         except WorkspaceError as exc:
             console.print(f"[red]{exc}[/red]")
             raise typer.Exit(2)
+        if projects is not None:
+            run_http(host=host, port=port, hub=hub, allowed_roots=roots)
+            return
         os.environ.setdefault("GRAQLE_SERVE_CWD", str(Path.cwd()))
         run_http(
             KogniDevServer(config_path=config, read_only=read_only),
