@@ -155,16 +155,20 @@ class TestGrowIntegration:
              "description": "new module"}
         ]
         # Force the incremental scan to return our new node, skip git/ingest.
-        monkeypatch.setattr(grow_mod, "_get_changed_files", lambda: ["new.py"])
+        monkeypatch.setattr(grow_mod, "_get_changed_files",
+                            lambda since=None, ref=None: ["new.py"])
+        monkeypatch.setattr(grow_mod, "_get_deleted_files",
+                            lambda since=None, ref=None: [])
         monkeypatch.setattr(grow_mod, "_incremental_scan",
-                            lambda root, changed: (new_nodes, []))
+                            lambda root, changed, ref=None: (new_nodes, []))
         embed_calls = {"local": 0, "neo4j": 0}
         monkeypatch.setattr(grow_mod, "_embed_local",
                             lambda *a, **k: embed_calls.__setitem__("local", embed_calls["local"] + 1))
         monkeypatch.setattr(grow_mod, "_write_neo4j",
                             lambda *a, **k: embed_calls.__setitem__("neo4j", embed_calls["neo4j"] + 1))
         grow_mod.grow_command(quiet=True, full=False, config="graqle.yaml",
-                              embed=embed, backend=backend)
+                              embed=embed, backend=backend,
+                              since=None, ref=None, cloud_sync=False)
         return embed_calls
 
     def test_EG01_embed_local_calls_embed(self, monkeypatch, tmp_path):
