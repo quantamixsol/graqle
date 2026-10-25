@@ -4,6 +4,18 @@ All notable changes to GraQle are documented in this file.
 
 ---
 
+## Unreleased
+
+### Added
+
+- `examples/model_swap_continuity/`: an offline harness that checks whether the evidence behind an answer stays the same
+  when the backend is swapped. It voids recordings from a silent fallback or a changed graph, compares each backend with a
+  reference and with itself across repeats, and locates a continuity floor. Backends appear only as anonymous slots. The
+  bundled fixtures are synthetic and demonstrate the harness; they are not results. `record.py` records live answers
+  (network, costs money, never run in CI). Tests: `tests/test_assurance/test_model_swap_continuity.py`.
+
+---
+
 ## 0.87.1 — 2026-10-24 (Decision Assurance Gate: working flag-on path)
 
 ### Fixed
