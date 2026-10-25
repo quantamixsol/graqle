@@ -20,6 +20,10 @@ All notable changes to GraQle are documented in this file.
   mode are marked degraded so they can be excluded from headline tables. Harness only: no results, datasets or
   label mappings ship in the package, and there is no `graq bench dag report` command and no results ledger. `QuestionResult` gains optional fields, kept out of `to_dict()` so existing
   result files are unchanged.
+- `graqle.ontology.TypedRegistry`: generic registration of node and edge types, strict validation of a graph
+  against them (unregistered types, missing or wrongly typed properties and invalid edge endpoints are errors),
+  and read-only query helpers (`nodes_of_type`, `find_nodes`, `edges_of_type`, `neighbors` in
+  `graqle.ontology.typed_registry`). It ships no types of its own. Purely additive: existing behaviour is unchanged.
 
 ---
 

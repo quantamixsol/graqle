@@ -59,9 +59,13 @@ except ImportError:
     SemanticViolation = build_semantic_constraints_from_kg = None  # type: ignore[assignment,misc]
 from graqle.ontology.shacl_gate import SHACLGate, ValidationResult
 from graqle.ontology.skill_resolver import Skill, SkillResolver
+from graqle.ontology.typed_registry import RegistrationError, TypedRegistry
 from graqle.ontology.upper import UpperOntology
 
 __all__ = [
+    # Generic typed registration (TG-55)
+    "TypedRegistry",
+    "RegistrationError",
     "UpperOntology",
     "DomainRegistry",
     "DomainOntology",
