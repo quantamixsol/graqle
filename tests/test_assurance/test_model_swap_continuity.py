@@ -235,6 +235,43 @@ def test_recorder_refuses_the_mock_and_detects_chain_fallback() -> None:
     }
 
 
+def _fake_graph() -> SimpleNamespace:
+    def node(label: str, etype: str, chunks: list, emb: object) -> SimpleNamespace:
+        return SimpleNamespace(
+            label=label,
+            entity_type=etype,
+            embedding=emb,
+            properties={"chunks": chunks},
+        )
+
+    nodes = {
+        "n1": node("alpha service", "SERVICE", ["c1", "c2"], [0.1]),
+        "n2": node("lesson-one", "LESSON", ["c3"], None),
+        "n3": node("ab", "MODULE", [], [0.2]),
+    }
+    return SimpleNamespace(nodes=nodes, edges={"e1": 1, "e2": 2})
+
+
+def test_recorder_fingerprint_counts_the_graph() -> None:
+    record = _load("record")
+    fp = record.fingerprint(_fake_graph(), "snap-1")
+    assert fp["snapshot_id"] == "snap-1"
+    assert (fp["node_count"], fp["edge_count"], fp["chunk_count"]) == (3, 2, 3)
+    assert fp["embedding_coverage"] == round(2 / 3, 6)
+    empty = SimpleNamespace(nodes={}, edges={})
+    assert record.fingerprint(empty, "s")["embedding_coverage"] == 0.0
+
+
+def test_recorder_evidence_layer_separates_lessons_from_cited_nodes() -> None:
+    record = _load("record")
+    graph = _fake_graph()
+    out = record.evidence_layer(graph, ["n1", "n2", "n3", "missing"], "The Alpha Service failed")
+    assert out["lesson_ids"] == ["n2"]
+    assert out["evidence_pointers"] == ["n1"]  # n3 label too short to match; missing skipped
+    by_id = record.evidence_layer(graph, ["n2"], "see n2 for details")
+    assert by_id["evidence_pointers"] == ["n2"]
+
+
 def test_demo_script_runs_offline(capsys: pytest.CaptureFixture[str]) -> None:  # AC-6
     demo = _load("run_demo")
     assert demo.main([]) == 0
