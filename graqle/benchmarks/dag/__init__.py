@@ -1,6 +1,7 @@
 """DAG-2026 benchmark harness (CR-019).
 
-PR-019a ships retrieval metrics over gold node ids (:mod:`.metrics`) and gold
-label builders (:mod:`.gold`). Arms, fairness-enforcing run configs, family
-generators, runners, the ledger and the CLI follow in PR-019b..e.
+This package ships retrieval metrics over gold node ids (:mod:`.metrics`), gold
+label builders (:mod:`.gold`), the arm protocol (:mod:`.arms`) and fairness-
+enforcing run configs (:mod:`.run_config`). Family generators, runners, the
+ledger and the ``graq bench dag report`` CLI are not part of this package yet.
 """
