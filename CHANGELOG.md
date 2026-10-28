@@ -14,6 +14,13 @@ All notable changes to GraQle are documented in this file.
   bundled fixtures are synthetic and demonstrate the harness; they are not results. `record.py` records live answers
   (network, costs money, never run in CI). Tests: `tests/test_assurance/test_model_swap_continuity.py`.
 
+- `graqle.benchmarks.dag`: a benchmark harness for comparing retrieval arms under one run configuration
+  (retrieval metrics over gold node ids, gold-label builders that exclude a question when a label is missing, arm
+  protocol, and a run configuration that fixes the shared settings across arms). Runs in a non-`full` reasoning
+  mode are marked degraded so they can be excluded from headline tables. Harness only: no results, datasets or
+  label mappings ship in the package, and there is no `graq bench dag report` command and no results ledger. `QuestionResult` gains optional fields, kept out of `to_dict()` so existing
+  result files are unchanged.
+
 ---
 
 ## 0.87.1 — 2026-10-24 (Decision Assurance Gate: working flag-on path)
