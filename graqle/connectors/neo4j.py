@@ -223,7 +223,13 @@ class Neo4jConnector(BaseConnector):
         edge_query: str | None = None,
         vector_index_name: str = "cogni_chunk_embedding_index",
         embedding_dimension: int = 1024,
+        strip_embedding: bool = False,
     ) -> None:
+        # CR-DOG-05: when True, load() leaves the legacy raw `embedding`
+        # node property out of the resident topology; it is fetched on
+        # demand via load_embeddings_for_nodes(). Default False = the
+        # previous behaviour, byte-identical.
+        self._strip_embedding = strip_embedding
         self._uri = uri
         self._username = username
         self._password = password
@@ -329,11 +335,14 @@ class Neo4jConnector(BaseConnector):
                 # memory-footprint reduction that motivated the round-6 strip
                 # is deferred to CR-DOG-05, which must gate it behind
                 # `lazy_chunks` instead of applying it unconditionally.
-                # TODO(CR-DOG-05): re-exclude `embedding` ONLY when
-                # `graph.lazy_chunks` is True (load() has no such parameter
-                # today -- thread it through or read cfg.graph.lazy_chunks).
+                # CR-DOG-05: `embedding` is re-excluded ONLY when the
+                # connector was built with strip_embedding=True
+                # (graph.lazy_topology); it is then restored per node by
+                # Graqle.fetch_embeddings_transient().
                 for k in ("id", "label", "entity_type", "description", "type", "chunks"):
                     props.pop(k, None)
+                if self._strip_embedding:
+                    props.pop("embedding", None)
                 nodes[nid] = {
                     "label": record.get("label") or nid,
                     "type": record.get("type") or "Entity",
@@ -442,6 +451,31 @@ class Neo4jConnector(BaseConnector):
             sum(len(c) for c in chunks_by_node.values()),
         )
         return chunks_by_node
+
+    def load_embeddings_for_nodes(self, node_ids: list[str]) -> dict[str, Any]:
+        """CR-DOG-05: load the raw `embedding` property for specific nodes only.
+
+        Counterpart of ``strip_embedding=True`` in load(). Returns
+        ``{node_id: embedding}`` for nodes that carry the property; nodes
+        without it are omitted. An empty node_ids list is a no-op (no driver
+        round-trip). Read-only.
+        """
+        if not node_ids:
+            return {}
+
+        driver = self._get_driver()
+        embeddings: dict[str, Any] = {}
+
+        with driver.session(database=self._database) as session:
+            result = session.run(
+                "MATCH (n:CogniNode) WHERE n.id IN $node_ids "
+                "AND n.embedding IS NOT NULL "
+                "RETURN n.id AS node_id, n.embedding AS embedding",
+                node_ids=list(node_ids),
+            )
+            for record in result:
+                embeddings[str(record["node_id"])] = record["embedding"]
+        return embeddings
 
     # --- Write operations ---
 

@@ -65,6 +65,12 @@ class GraphConfig(BaseModel):
     # graphs) should leave this False. Default False = current eager
     # behaviour, byte-identical.
     lazy_chunks: bool = False
+    # CR-DOG-05: when True, Graqle.from_neo4j() leaves the legacy raw
+    # `embedding` node property out of the resident topology (it dominates
+    # residual memory after lazy_chunks) and restores it per node on demand
+    # via Graqle.fetch_embeddings_transient(). Default False = current
+    # behaviour, byte-identical.
+    lazy_topology: bool = False
 
 
 class Neo4jBackendConfig(BaseModel):

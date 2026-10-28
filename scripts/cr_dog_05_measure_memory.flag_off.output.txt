@@ -1,0 +1,19 @@
+No sentence-transformers model found with name sentence-transformers/amazon.titan-embed-text-v2:0. Creating a new one with MEAN pooling.
+stage0_interpreter_boot: private_mb=10.0
+lazy_chunks=False
+lazy_topology=False
+stage1_after_import_graqle: private_mb=56.5 delta_mb=46.4
+torch_in_sys_modules_after_import=False
+sentence_transformers_in_sys_modules_after_import=False
+stage2_after_from_neo4j: private_mb=3736.0 delta_mb=3679.5
+peak_rss_mb_after_from_neo4j=3742.3
+nodes=77397 edges=252957
+nodes_with_embedding_resident_in_memory=64711
+nodes_with_chunks_resident_in_memory=77205 total_chunk_text_chars_resident_in_memory=12661372
+nodes_with_legacy_embedding_property_in_neo4j=64711 legacy_embedding_dims=1024 resident_float_count_if_loaded_into_properties=66264064
+stage_after_runner_build: private_mb=3760.3 delta_mb=24.3
+peak_rss_mb_after_runner_build=3760.3
+runner_dict_nodes=77397
+stage3_after_forced_sentence_transformers_fallback: private_mb=4317.6 delta_mb=581.6
+torch_in_sys_modules_after_fallback=True
+sentence_transformers_in_sys_modules_after_fallback=True

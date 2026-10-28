@@ -30,6 +30,14 @@ def _private_bytes_mb() -> float:
     No psutil dependency -- this script must run in a bare interpreter
     before anything else (including psutil) is imported.
     """
+    if sys.platform != "win32":
+        # CR-DOG-05: Linux builders -- current resident set size from
+        # /proc/self/status (VmRSS), same MB unit as the Windows path.
+        for line in Path("/proc/self/status").read_text().splitlines():
+            if line.startswith("VmRSS:"):
+                return int(line.split()[1]) / 1024
+        raise OSError("VmRSS not found in /proc/self/status")
+
     import ctypes.wintypes as wintypes
 
     class _ProcessMemoryCountersEx(ctypes.Structure):
@@ -69,12 +77,29 @@ def _private_bytes_mb() -> float:
     return counters.PrivateUsage / (1024 * 1024)
 
 
+def _peak_rss_mb() -> float | None:
+    """Peak resident set size in MB (Linux VmHWM); None where unavailable.
+
+    CR-DOG-05: AC-1 is a PEAK criterion; the per-stage figures above are the
+    current size at that stage.
+    """
+    if sys.platform == "win32":
+        return None
+    for line in Path("/proc/self/status").read_text().splitlines():
+        if line.startswith("VmHWM:"):
+            return int(line.split()[1]) / 1024
+    return None
+
+
 def main() -> None:
-    lazy_chunks = "--lazy-chunks" in sys.argv[1:]
+    lazy_topology = "--lazy-topology" in sys.argv[1:]
+    # --lazy-topology (CR-DOG-05) is measured on top of --lazy-chunks.
+    lazy_chunks = "--lazy-chunks" in sys.argv[1:] or lazy_topology
 
     stage0 = _private_bytes_mb()
     print(f"stage0_interpreter_boot: private_mb={stage0:.1f}")
     print(f"lazy_chunks={lazy_chunks}")
+    print(f"lazy_topology={lazy_topology}")
 
     # `python scripts/foo.py` puts scripts/ (not the project root) on
     # sys.path[0], so the in-source graqle/ package would otherwise only
@@ -100,6 +125,7 @@ def main() -> None:
     cfg = GraqleConfig.from_yaml(yaml_path)
     graph_cfg = cfg.graph
     graph_cfg.lazy_chunks = lazy_chunks
+    graph_cfg.lazy_topology = lazy_topology
 
     graph = Graqle.from_neo4j(
         uri=graph_cfg.uri,
@@ -120,7 +146,13 @@ def main() -> None:
         "stage2_after_from_neo4j: "
         f"private_mb={stage2:.1f} delta_mb={stage2 - stage1:.1f}"
     )
+    peak = _peak_rss_mb()
+    print(f"peak_rss_mb_after_from_neo4j={'unavailable' if peak is None else f'{peak:.1f}'}")
     print(f"nodes={len(graph.nodes)} edges={len(graph.edges)}")
+    print(
+        "nodes_with_embedding_resident_in_memory="
+        f"{sum(1 for n in graph.nodes.values() if n.properties.get('embedding') is not None)}"
+    )
     print(
         f"nodes_with_chunks_resident_in_memory={nodes_with_chunks} "
         f"total_chunk_text_chars_resident_in_memory={total_chunk_chars}"
@@ -157,11 +189,34 @@ def main() -> None:
         f"{legacy_embedding_count * legacy_embedding_dims}"
     )
 
+    # CR-DOG-05: AC-1 is a PEAK criterion that must hold across a representative
+    # runner build (what graq_context / graq_reason do on their first call), not
+    # only right after from_neo4j. With lazy_topology the build restores the
+    # embeddings transiently into the runner payload, so this is where the
+    # saving could be lost; the figure is measured, not assumed.
+    from graqle.workflow.seed import to_runner_graph_dict
+
+    runner_dict = to_runner_graph_dict(graph)
+    stage_runner = _private_bytes_mb()
+    print(
+        "stage_after_runner_build: "
+        f"private_mb={stage_runner:.1f} delta_mb={stage_runner - stage2:.1f}"
+    )
+    peak_runner = _peak_rss_mb()
+    print(
+        "peak_rss_mb_after_runner_build="
+        f"{'unavailable' if peak_runner is None else f'{peak_runner:.1f}'}"
+    )
+    print(f"runner_dict_nodes={len(runner_dict['nodes'])}")
+    del runner_dict
+
     if lazy_chunks:
         # AC-3 target check: with the fix's flag on, the eager chunk load
         # (the dominant cost measured in the baseline run) is skipped, so
         # this is the figure the <=4GB target is evaluated against.
-        print(f"ac3_target_4096mb_met={stage2 <= 4096.0}")
+        # CR-DOG-05: evaluated on the PEAK after the runner build; fails closed
+        # (False) where no peak figure is available.
+        print(f"ac3_target_4096mb_met={peak_runner is not None and peak_runner <= 4096.0}")
     else:
         graph._get_embedding_engine("transformers")
 

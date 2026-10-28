@@ -947,6 +947,7 @@ class Graqle:
             database=database,
             vector_index_name=cfg.graph.vector_index_name,
             embedding_dimension=cfg.graph.embedding_dimension,
+            strip_embedding=cfg.graph.lazy_topology,
         )
 
         # Load graph structure
@@ -2942,6 +2943,37 @@ class Graqle:
             if nid in self.nodes:
                 self.nodes[nid].properties["chunks"] = chunks
         return len(chunks_by_node)
+
+    def fetch_embeddings_transient(self, node_ids: list[str]) -> dict[str, Any]:
+        """CR-DOG-05: fetch the raw ``embedding`` property for nodes, transiently.
+
+        The result is returned to the caller and is NEVER written onto the
+        resident graph, so the memory saved by ``graph.lazy_topology`` stays
+        saved; the caller merges it into its own output and drops it.
+
+        Returns ``{}`` when ``graph.lazy_topology`` is False (the default) or
+        there is no live Neo4j connector: the property was never stripped.
+        Nodes that still carry a resident embedding are not fetched. Unlike
+        chunk loading, a connector failure RAISES: silently serving a node
+        without its embedding would change downstream results.
+        """
+        if not node_ids:
+            return {}
+        if not getattr(getattr(self.config, "graph", None), "lazy_topology", False):
+            return {}
+        connector = getattr(self, "_neo4j_connector", None)
+        if connector is None:
+            return {}
+
+        missing = [
+            nid for nid in node_ids
+            if nid in self.nodes and self.nodes[nid].properties.get("embedding") is None
+        ]
+        if not missing:
+            return {}
+
+        embeddings = connector.load_embeddings_for_nodes(missing)
+        return {nid: emb for nid, emb in embeddings.items() if nid in self.nodes}
 
     def _get_or_compute_embeddings(
         self,
