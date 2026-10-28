@@ -11,6 +11,14 @@ All notable changes to GraQle are documented in this file.
 - **`graq grow`** (REL-088-P3, ports CR-GROW-01..03): incremental grow, chunk-hash comparison with batched embedding
   on the Neo4j connector, and no implicit local rebuild.
 
+### Fixed
+
+- `Graqle.to_networkx()` no longer raises `TypeError` when an edge carries a stored property named `key`,
+  `u_for_edge` or `v_for_edge`; those values are kept under `prop_key`, `prop_u_for_edge` and
+  `prop_v_for_edge`. Duplicate `relationship`/`weight` properties are still dropped. (CR-DOG-03)
+
+---
+
 ## 0.87.0 — Decision Assurance Gate
 
 ### Added
