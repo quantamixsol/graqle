@@ -297,7 +297,42 @@ class Neo4jConnector(BaseConnector):
                 # 'type'". 0.79.0 tolerated it; the 0.83.0 hydrator collides.
                 # The writer already excludes the same keys (see `save`), so
                 # this restores symmetry between the read and write paths.
-                for k in ("id", "label", "entity_type", "description", "type"):
+                #
+                # CR-DOG-04 PR #389 round-4 (B-1): `chunks` MUST also be in
+                # this list. Chunk text is owned exclusively by the dedicated
+                # `:Chunk` nodes and loaded via `load_chunks()` /
+                # `load_chunks_for_nodes()` -- never via this raw node query.
+                # Some pre-existing CogniNode records in the live graph still
+                # carry a legacy `chunks` property written directly on the
+                # node (predating that model). Leaving it in `props` here
+                # meant `graph.lazy_chunks=True` (which skips the eager
+                # `load_chunks()` call) still resident-loaded that legacy
+                # text, defeating the memory target this flag exists for.
+                # `save()` already excludes `chunks` from the write path for
+                # the same reason -- the read and write paths must stay
+                # symmetric.
+                #
+                # CR-DOG-04 PR #389 round-10 (ALWAYS-9 fix; Research Lead
+                # design note PROGRAMME/design_notes/
+                # CR-DOG-04-embedding-strip-byte-identical.md): the round-6
+                # strip of the legacy `embedding` property above broke
+                # flag-OFF byte-identical serialization on the default
+                # (`lazy_chunks=False`) path. `workflow/seed.py`'s
+                # `to_runner_graph_dict()` lifts `props["embedding"]` to a
+                # top-level key for every `from_neo4j()` graph; unlike
+                # `chunks` (re-populated by `load_chunks()`), nothing
+                # re-populates a stripped `embedding`, so 64,711/77,270 live
+                # CogniNode records silently lost that property for every
+                # raw-dict consumer (semantic_auto_connect, fold-back
+                # writes). `embedding` is therefore deliberately removed from
+                # this exclusion list and left resident; the AC-3
+                # memory-footprint reduction that motivated the round-6 strip
+                # is deferred to CR-DOG-05, which must gate it behind
+                # `lazy_chunks` instead of applying it unconditionally.
+                # TODO(CR-DOG-05): re-exclude `embedding` ONLY when
+                # `graph.lazy_chunks` is True (load() has no such parameter
+                # today -- thread it through or read cfg.graph.lazy_chunks).
+                for k in ("id", "label", "entity_type", "description", "type", "chunks"):
                     props.pop(k, None)
                 nodes[nid] = {
                     "label": record.get("label") or nid,
@@ -365,6 +400,45 @@ class Neo4jConnector(BaseConnector):
         logger.info(
             "Loaded chunks for %d nodes (%d total chunks)",
             len(chunks_by_node),
+            sum(len(c) for c in chunks_by_node.values()),
+        )
+        return chunks_by_node
+
+    def load_chunks_for_nodes(self, node_ids: list[str]) -> dict[str, list[dict]]:
+        """CR-DOG-04: load chunks for a specific subset of nodes only.
+
+        Used by Graqle.ensure_chunks_loaded() for lazy, per-activated-node
+        chunk loading when graph.lazy_chunks is enabled, instead of
+        load_chunks() pulling every node's chunk text into memory at boot.
+        Returns {node_id: [chunk_dicts]} -- same shape as load_chunks().
+        An empty node_ids list is a no-op (no driver round-trip).
+        """
+        if not node_ids:
+            return {}
+
+        driver = self._get_driver()
+        chunks_by_node: dict[str, list[dict]] = {}
+
+        with driver.session(database=self._database) as session:
+            result = session.run(
+                "MATCH (n:CogniNode)-[:HAS_CHUNK]->(c:Chunk) "
+                "WHERE n.id IN $node_ids "
+                "RETURN n.id AS node_id, c.id AS chunk_id, "
+                "c.text AS text, c.type AS type, c.index AS idx "
+                "ORDER BY n.id, c.index",
+                node_ids=list(node_ids),
+            )
+            for record in result:
+                nid = str(record["node_id"])
+                chunk = {
+                    "text": record.get("text", ""),
+                    "type": record.get("type", "text"),
+                }
+                chunks_by_node.setdefault(nid, []).append(chunk)
+
+        logger.debug(
+            "Lazily loaded chunks for %d/%d requested nodes (%d total chunks)",
+            len(chunks_by_node), len(node_ids),
             sum(len(c) for c in chunks_by_node.values()),
         )
         return chunks_by_node

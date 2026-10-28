@@ -55,6 +55,16 @@ class GraphConfig(BaseModel):
     vector_index_name: str = "cogni_chunk_embedding_index"
     embedding_dimension: int = 1024
     embedding_model: str = "amazon.titan-embed-text-v2:0"
+    # CR-DOG-04: when True, Graqle.from_neo4j() skips the eager
+    # connector.load_chunks() call that otherwise populates
+    # node.properties["chunks"] for every node at boot. Intended for
+    # long-lived Neo4j-backed MCP/reasoning servers using chunk-level
+    # semantic activation (CypherActivation queries the Neo4j vector index
+    # directly and does not read node.properties["chunks"]); callers that
+    # need chunk text in-process (graq rebuild, graq grow, local JSON
+    # graphs) should leave this False. Default False = current eager
+    # behaviour, byte-identical.
+    lazy_chunks: bool = False
 
 
 class Neo4jBackendConfig(BaseModel):
