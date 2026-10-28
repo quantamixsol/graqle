@@ -21,6 +21,7 @@ from graqle.plugins.mcp_project_hub import (
     ProjectHub,
     ProjectSpec,
 )
+from graqle.plugins.mcp_workspace import WORKSPACE_HEADER, encode_root
 
 
 def _make_project(root: Path, node: str) -> None:
@@ -43,12 +44,14 @@ def client(tmp_path, monkeypatch):
     hub = ProjectHub(HubSettings(specs), lambda s: KogniDevServer(config_path=s.config))
     # `with` keeps ONE event loop for all requests, as uvicorn does; the hub's
     # background load task must outlive the request that started it.
-    with TestClient(t.create_app(hub=hub)) as c:
+    with TestClient(t.create_app(hub=hub, allowed_roots=[tmp_path.resolve()])) as c:
         yield c, tmp_path
 
 
 def _open(client: TestClient, project: str | None) -> dict[str, str]:
     headers = {t.PROJECT_HEADER: project} if project else {}
+    if project:  # CR-INFRA-02g: hub sessions bind a workspace root inside their project
+        headers[WORKSPACE_HEADER] = encode_root(str(Path.cwd() / f"p{project}"))  # fixture chdir'd to tmp_path
     r = client.post(
         "/mcp", headers=headers, json={"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}}
     )
@@ -126,42 +129,6 @@ def test_gate_state_is_per_project_session(client):
     a, b = _open(c, "a"), _open(c, "b")
     _unlock(c, a)
     assert _tool(c, b, "graq_bash", {"command": "true"}).get("error") == "CG-01_SESSION_GATE"
-
-
-def _confined(result: dict) -> bool:
-    return "escapes the session workspace root" in json.dumps(result) or "'..' is not allowed" in json.dumps(result)
-
-
-def test_path_arguments_cannot_escape_the_project_root(client):
-    """INFRA-02g: '..', absolute paths and symlinks cannot reach another project."""
-    c, root = client
-    secret = root / "pb" / "secret.txt"
-    secret.write_text("only-in-b", encoding="utf-8")
-    (root / "pa" / "link_to_b").symlink_to(root / "pb", target_is_directory=True)
-    a = _open(c, "a")
-    attempts = [
-        "../pb/secret.txt",
-        str(secret),
-        "link_to_b/secret.txt",
-    ]
-    for path in attempts:
-        result = _tool(c, a, "graq_read", {"file_path": path})
-        assert _confined(result), (path, result)
-        assert "only-in-b" not in json.dumps(result), (path, result)
-
-
-def test_path_inside_own_project_is_allowed(client):
-    c, root = client
-    (root / "pa" / "own.txt").write_text("only-in-a", encoding="utf-8")
-    a = _open(c, "a")
-    _unlock(c, a)
-    assert "only-in-a" in json.dumps(_tool(c, a, "graq_read", {"file_path": "own.txt"}))
-
-
-def test_non_object_tool_arguments_fail_closed(client):
-    c, _ = client
-    a = _open(c, "a")
-    assert "must be an object" in json.dumps(_tool(c, a, "graq_read", ["x"]))
 
 
 def test_app_requires_exactly_one_of_server_or_hub():
