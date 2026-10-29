@@ -8,6 +8,12 @@ All notable changes to GraQle are documented in this file.
 
 ### Added
 
+- `examples/model_swap_continuity/`: an offline harness that checks whether the evidence behind an answer stays the same
+  when the backend is swapped. It voids recordings from a silent fallback or a changed graph, compares each backend with a
+  reference and with itself across repeats, and locates a continuity floor. Backends appear only as anonymous slots. The
+  bundled fixtures are synthetic and demonstrate the harness; they are not results. `record.py` records live answers
+  (network, costs money, never run in CI). Tests: `tests/test_assurance/test_model_swap_continuity.py`.
+
 - `graqle.benchmarks.dag`: a benchmark harness for comparing retrieval arms under one run configuration
   (retrieval metrics over gold node ids, gold-label builders that exclude a question when a label is missing, arm
   protocol, and a run configuration that fixes the shared settings across arms). Runs in a non-`full` reasoning

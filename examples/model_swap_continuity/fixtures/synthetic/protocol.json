@@ -1,0 +1,29 @@
+{
+  "backends_by_size_desc": [
+    "synthetic:slot-a",
+    "synthetic:slot-b",
+    "synthetic:slot-c",
+    "synthetic:slot-d"
+  ],
+  "declared_snapshot": {
+    "chunk_count": 410,
+    "edge_count": 340,
+    "embedding_coverage": 1.0,
+    "node_count": 120,
+    "snapshot_id": "synthetic-snapshot-1",
+    "vector_index_state": "ONLINE"
+  },
+  "delta": 0.1,
+  "lesson_reference": {
+    "q1": [
+      "lesson_a"
+    ],
+    "q2": [
+      "lesson_b"
+    ]
+  },
+  "question_set_sha256": "sha256:bb80529101166f269a56b7fca0321479c660ddc2e474ebf5fda5aa81ec4b1751",
+  "reference_backend": "synthetic:slot-a",
+  "self_consistency_min": 0.5,
+  "synthetic": true
+}
