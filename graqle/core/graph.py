@@ -3002,12 +3002,24 @@ class Graqle:
         for nid, node in self.nodes.items():
             G.add_node(nid, label=node.label, type=node.entity_type,
                        description=node.description, **node.properties)
+        # networkx's MultiDiGraph.add_edge() reserves 'u_for_edge', 'v_for_edge'
+        # and 'key' as positional/keyword parameters; we also pass 'relationship'
+        # and 'weight' explicitly. A scanned/loaded edge property using any of
+        # these names collides ("got multiple values for keyword argument").
+        # 'relationship'/'weight' duplicates are dropped (same value, no data
+        # loss); 'key'/'u_for_edge'/'v_for_edge' are renamed under a
+        # non-colliding 'prop_*' name so the stored value is preserved.
+        _EDGE_RESERVED_DROP = ("relationship", "weight")
+        _EDGE_RESERVED_RENAME = ("key", "u_for_edge", "v_for_edge")
         for eid, edge in self.edges.items():
-            # Filter out keys already passed as named args to avoid
-            # "got multiple values for keyword argument" when properties
-            # contain 'relationship' or 'weight' (e.g. loaded from Neo4j).
-            props = {k: v for k, v in edge.properties.items()
-                     if k not in ("relationship", "weight")}
+            props = {}
+            for k, v in edge.properties.items():
+                if k in _EDGE_RESERVED_DROP:
+                    continue
+                if k in _EDGE_RESERVED_RENAME:
+                    props["prop_" + k] = v
+                else:
+                    props[k] = v
             G.add_edge(edge.source_id, edge.target_id, key=eid,
                        relationship=edge.relationship, weight=edge.weight,
                        **props)

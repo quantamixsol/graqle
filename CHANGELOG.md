@@ -6,6 +6,12 @@ All notable changes to GraQle are documented in this file.
 
 ## Unreleased
 
+### Fixed
+
+- `Graqle.to_networkx()` no longer raises `TypeError` when an edge carries a stored property named `key`,
+  `u_for_edge` or `v_for_edge`; those values are kept under `prop_key`, `prop_u_for_edge` and
+  `prop_v_for_edge`. Duplicate `relationship`/`weight` properties are still dropped. (CR-DOG-03)
+
 ### Changed
 
 - **Path confinement for multi-project serving** (CR-INFRA-02g). `graq mcp serve --transport http --projects`
