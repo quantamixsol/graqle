@@ -113,8 +113,121 @@ class TestNeo4jSave:
         count = connector.save_chunks(chunks, embed_fn=embed_fn)
         assert count == 2
         assert embed_fn.call_count == 2
-        # Should call session.run with UNWIND
+        # CR-GROW-02: embed_fn path adds one extra session.run for the
+        # existing-content-hash lookup (empty mock DB -> both chunks are
+        # new, so both are embedded and written in one more call).
+        assert session.run.call_count == 2
+
+    def test_save_chunks_skips_unchanged_content_hash(self):
+        """CR-GROW-02 AC1: a chunk whose stored content_hash already matches
+        is not re-embedded (mock embedder call count proves the skip)."""
+        import hashlib
+
+        connector, driver = _make_connector()
+        session = driver.session().__enter__()
+
+        unchanged_text = "function auth() {}"
+        unchanged_hash = hashlib.sha256(unchanged_text.encode("utf-8")).hexdigest()
+        existing_record = MagicMock()
+        existing_data = {"id": "n1_chunk_0", "hash": unchanged_hash}
+        existing_record.__getitem__ = lambda s, k, d=existing_data: d[k]
+        existing_record.get = lambda k, default=None, d=existing_data: d.get(k, default)
+
+        # First session.run call (hash lookup) returns the existing hash for
+        # chunk 0 only; chunk 1 is absent -> treated as new/changed.
+        session.run.side_effect = [[existing_record], MagicMock()]
+
+        chunks = {
+            "n1": [
+                {"text": unchanged_text, "type": "function"},
+                {"text": "class User {}", "type": "class"},
+            ],
+        }
+        embed_fn = MagicMock(return_value=[0.1] * 1024)
+
+        count = connector.save_chunks(chunks, embed_fn=embed_fn)
+        assert count == 2
+        # Only chunk 1 (the changed/new one) is actually embedded.
+        assert embed_fn.call_count == 1
+        embed_fn.assert_called_once_with("class User {}")
+
+    def test_save_chunks_reports_stats_out(self):
+        """CR-GROW-02 AC3: unchanged/re-embedded/failed counts are reported."""
+        import hashlib
+
+        connector, driver = _make_connector()
+        session = driver.session().__enter__()
+
+        unchanged_text = "function auth() {}"
+        unchanged_hash = hashlib.sha256(unchanged_text.encode("utf-8")).hexdigest()
+        existing_record = MagicMock()
+        existing_data = {"id": "n1_chunk_0", "hash": unchanged_hash}
+        existing_record.__getitem__ = lambda s, k, d=existing_data: d[k]
+        existing_record.get = lambda k, default=None, d=existing_data: d.get(k, default)
+        session.run.side_effect = [[existing_record], MagicMock()]
+
+        chunks = {
+            "n1": [
+                {"text": unchanged_text, "type": "function"},
+                {"text": "class User {}", "type": "class"},
+            ],
+        }
+        embed_fn = MagicMock(return_value=[0.1] * 1024)
+        stats: dict = {}
+
+        connector.save_chunks(chunks, embed_fn=embed_fn, stats_out=stats)
+        assert stats == {"unchanged": 1, "reembedded": 1, "failed": 0}
+
+    def test_save_chunks_persistent_failure_reported_not_written(self):
+        """CR-GROW-02 AC2: a chunk that exhausts retries is counted as
+        failed and excluded from the write batch -- the caller (grow.py)
+        uses this to fail the grow closed, not silently drop the chunk."""
+        connector, driver = _make_connector()
+        session = driver.session().__enter__()
+        # No existing hashes (empty hash-lookup) -> the one chunk needs embedding.
+        session.run.side_effect = [MagicMock(), MagicMock()]
+
+        chunks = {"n1": [{"text": "function auth() {}", "type": "function"}]}
+
+        def _always_fails(text):
+            raise ValueError("permanent embedding failure")
+
+        stats: dict = {}
+        count = connector.save_chunks(
+            chunks, embed_fn=_always_fails, max_retries=2, stats_out=stats,
+        )
+        assert count == 1
+        assert stats == {"unchanged": 0, "reembedded": 0, "failed": 1}
+        # The failed chunk must not be in the write batch: only the
+        # hash-lookup session.run call happened, no write call.
         assert session.run.call_count == 1
+
+    def test_save_chunks_retries_transient_error_then_succeeds(self):
+        """CR-GROW-02 AC2: a transient (throttling-shaped) error is retried
+        with backoff and eventually succeeds. The retry helper's backoff
+        sleep uses real time.sleep, so this test's wall-clock cost is the
+        sum of the first two backoff delays (0.5s + 1.0s = 1.5s) before the
+        third attempt succeeds."""
+        connector, driver = _make_connector()
+        session = driver.session().__enter__()
+        session.run.side_effect = [MagicMock(), MagicMock()]
+
+        chunks = {"n1": [{"text": "function auth() {}", "type": "function"}]}
+        calls = {"n": 0}
+
+        def _throttle_then_succeed(text):
+            calls["n"] += 1
+            if calls["n"] < 3:
+                raise RuntimeError("ThrottlingException: rate exceeded")
+            return [0.1] * 1024
+
+        stats: dict = {}
+        count = connector.save_chunks(
+            chunks, embed_fn=_throttle_then_succeed, max_retries=3, stats_out=stats,
+        )
+        assert count == 1
+        assert calls["n"] == 3
+        assert stats == {"unchanged": 0, "reembedded": 1, "failed": 0}
 
     def test_save_chunks_without_embedding(self):
         connector, driver = _make_connector()
