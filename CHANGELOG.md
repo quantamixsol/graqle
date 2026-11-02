@@ -17,7 +17,21 @@ All notable changes to GraQle are documented in this file.
   `u_for_edge` or `v_for_edge`; those values are kept under `prop_key`, `prop_u_for_edge` and
   `prop_v_for_edge`. Duplicate `relationship`/`weight` properties are still dropped. (CR-DOG-03)
 
+### Changed
+
+- **Path confinement for multi-project serving** (CR-INFRA-02g). `graq mcp serve --transport http --projects`
+  now requires `--allowed-roots`, exactly like a single shared server. Each session binds one workspace
+  root at `initialize`, the root must lie inside the project the session is bound to, and every tool-call
+  path argument is confined to it. Non-object tool arguments are refused. `--projects` still needs the
+  Team or Enterprise edition.
+
 ---
+## Unreleased (0.88.0 train)
+
+### Changed
+
+- **`graq grow`** (REL-088-P3, ports CR-GROW-01..03): incremental grow, chunk-hash comparison with batched embedding
+  on the Neo4j connector, and no implicit local rebuild.
 
 ## 0.87.0 — Decision Assurance Gate
 
