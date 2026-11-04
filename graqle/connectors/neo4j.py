@@ -327,7 +327,7 @@ class Neo4jConnector(BaseConnector):
                 # `to_runner_graph_dict()` lifts `props["embedding"]` to a
                 # top-level key for every `from_neo4j()` graph; unlike
                 # `chunks` (re-populated by `load_chunks()`), nothing
-                # re-populates a stripped `embedding`, so 64,711/77,270 live
+                # re-populates a stripped `embedding`, so live
                 # CogniNode records silently lost that property for every
                 # raw-dict consumer (semantic_auto_connect, fold-back
                 # writes). `embedding` is therefore deliberately removed from
