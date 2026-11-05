@@ -69,6 +69,7 @@ class TestNeo4jLoad:
         this legacy property arrives from the raw node query regardless.
         """
         connector, driver = _make_connector()
+        connector._strip_chunks = True  # M-4: strip only under lazy_chunks
         session = driver.session().__enter__()
 
         node_record = MagicMock()
@@ -88,6 +89,30 @@ class TestNeo4jLoad:
         nodes, _edges = connector.load()
 
         assert "chunks" not in nodes["n1"]["properties"]
+        assert nodes["n1"]["properties"]["region"] == "eu"
+
+    def test_load_keeps_legacy_chunks_property_when_flag_off(self):
+        """M-4 (ALWAYS-9): with lazy_chunks off (strip_chunks=False, the
+        default) a legacy ``chunks`` node property and no :Chunk nodes must
+        load unchanged."""
+        connector, driver = _make_connector()
+        session = driver.session().__enter__()
+
+        legacy = [{"text": "legacy", "type": "text"}]
+        node_record = MagicMock()
+        raw = {
+            "id": "n1", "label": "Auth", "type": "SERVICE",
+            "description": "Auth service",
+            "properties": {"region": "eu", "chunks": legacy},
+        }
+        node_record.__getitem__ = lambda s, k: raw[k]
+        node_record.get = lambda k, d=None: raw.get(k, d)
+
+        session.run.side_effect = [[node_record], []]
+
+        nodes, _edges = connector.load()
+
+        assert nodes["n1"]["properties"]["chunks"] == legacy
         assert nodes["n1"]["properties"]["region"] == "eu"
 
     def test_load_preserves_legacy_embedding_property_from_raw_properties(self):

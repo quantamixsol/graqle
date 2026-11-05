@@ -224,7 +224,12 @@ class Neo4jConnector(BaseConnector):
         vector_index_name: str = "cogni_chunk_embedding_index",
         embedding_dimension: int = 1024,
         strip_embedding: bool = False,
+        strip_chunks: bool = False,
     ) -> None:
+        # M-4: when True (graph.lazy_chunks), load() drops the legacy raw
+        # `chunks` node property; chunks come from ensure_chunks_loaded().
+        # Default False = legacy property kept, byte-identical.
+        self._strip_chunks = strip_chunks
         # CR-DOG-05: when True, load() leaves the legacy raw `embedding`
         # node property out of the resident topology; it is fetched on
         # demand via load_embeddings_for_nodes(). Default False = the
@@ -339,8 +344,14 @@ class Neo4jConnector(BaseConnector):
                 # connector was built with strip_embedding=True
                 # (graph.lazy_topology); it is then restored per node by
                 # Graqle.fetch_embeddings_transient().
-                for k in ("id", "label", "entity_type", "description", "type", "chunks"):
+                # M-4 (ALWAYS-9): the legacy `chunks` property is likewise
+                # stripped ONLY when the connector was built with
+                # strip_chunks=True (graph.lazy_chunks); flag-off keeps it,
+                # byte-identical to the pre-CR-DOG-04 behaviour.
+                for k in ("id", "label", "entity_type", "description", "type"):
                     props.pop(k, None)
+                if self._strip_chunks:
+                    props.pop("chunks", None)
                 if self._strip_embedding:
                     props.pop("embedding", None)
                 nodes[nid] = {

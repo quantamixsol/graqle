@@ -948,6 +948,7 @@ class Graqle:
             vector_index_name=cfg.graph.vector_index_name,
             embedding_dimension=cfg.graph.embedding_dimension,
             strip_embedding=cfg.graph.lazy_topology,
+            strip_chunks=cfg.graph.lazy_chunks,
         )
 
         # Load graph structure
