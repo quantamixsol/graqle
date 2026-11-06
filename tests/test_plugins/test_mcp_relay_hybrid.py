@@ -342,6 +342,15 @@ def test_mixed_review_is_forwarded_once_with_confined_local_files(hub, tmp_path)
     assert len(forwarded) == 1 and isinstance(forwarded[0]["params"]["arguments"].get("local_files"), dict)
 
 
+def test_other_read_only_tools_are_forwarded_without_local_files(hub, tmp_path):
+    # CR-SDK-RELAY-01: local_files is attached for graq_review only
+    (tmp_path / "m.txt").write_text("x\n")
+    replies = session(hub.url, tmp_path, ("graq_context", {"file_path": "m.txt"}))
+    assert not is_error(replies[0])
+    forwarded = [m for m in hub.mcp_calls if m.get("method") == "tools/call"]
+    assert len(forwarded) == 1 and "local_files" not in forwarded[0]["params"]["arguments"]
+
+
 def test_file_lock_blocks_a_second_holder_then_times_out(tmp_path):
     path = tmp_path / ".graqle" / "relay.lock"
     with hybrid.FileLock(path, timeout=1):

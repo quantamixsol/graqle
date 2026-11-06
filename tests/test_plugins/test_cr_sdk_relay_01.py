@@ -110,6 +110,61 @@ def test_content_scan_probes_graph_root_and_still_refuses_bad_content(tmp_path):
     assert bad["allow"] is False  # 2b: fail closed
 
 
+def _real_hub(graph_root: Path):
+    """A hub stand-in whose _handle_write is the REAL one, anchored at graph_root."""
+    srv = types.SimpleNamespace(_graph_file=str(graph_root / "graqle.json"), _config=None)
+    srv._handle_write = types.MethodType(KogniDevServer._handle_write, srv)
+    srv._post_write_kg_sync = lambda _p: False
+    return srv
+
+
+def test_2a_real_write_handler_accepts_probe_and_write_outside_session_root(tmp_path):
+    # 2a: probe goes through the REAL _handle_write confinement (not a mock)
+    from graqle.plugins.mcp_session_state import SessionState
+
+    graph_root = tmp_path / "graph"
+    graph_root.mkdir()
+    session_root = tmp_path / "ws"
+    session_root.mkdir()
+    srv = _real_hub(graph_root)
+    ok = asyncio.run(content_scan(srv, SessionState(), {"content": "fine"}, session_root))
+    assert ok["allow"] is True, ok
+    assert not (graph_root / ".graqle" / "relay-gate-probe.txt").exists()  # dry run: nothing written
+    # a real graq_write to a workspace path under the same root now succeeds
+    target = graph_root / "work" / "new.txt"
+    out = json.loads(asyncio.run(srv._handle_write(
+        {"file_path": str(target), "content": "hello\n", "dry_run": False},
+    )))
+    assert out.get("written") is True, out
+    assert target.read_text() == "hello\n"
+
+
+def test_2a_real_write_handler_still_refuses_trade_secret_content(tmp_path):
+    from graqle.plugins.mcp_session_state import SessionState
+
+    graph_root = tmp_path / "graph"
+    graph_root.mkdir()
+    srv = _real_hub(graph_root)
+    bad = asyncio.run(content_scan(srv, SessionState(), {"content": "x = theta_fold"}, tmp_path))
+    assert bad["allow"] is False  # fail closed through the real scan
+    assert "PATENT_GATE" in bad["reason"]
+
+
+def test_2c_write_path_symlink_escape_is_refused(tmp_path):
+    # 2c on the write path: the real handler resolves symlinks before containment
+    graph_root = tmp_path / "graph"
+    graph_root.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    (graph_root / "link").symlink_to(outside)
+    srv = _real_hub(graph_root)
+    out = json.loads(asyncio.run(srv._handle_write(
+        {"file_path": str(graph_root / "link" / "evil.txt"), "content": "x", "dry_run": False},
+    )))
+    assert "escapes project root" in out.get("error", ""), out
+    assert not (outside / "evil.txt").exists()
+
+
 def test_review_forwards_confined_file_content(tmp_path):
     (tmp_path / "m.py").write_text("print('hi')\n")
     sent = {}
