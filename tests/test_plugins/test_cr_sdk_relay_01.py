@@ -65,6 +65,21 @@ def test_literal_dry_run_returns_writes(tmp_path):
     assert target.read_text() == "hello world\n"  # dry run leaves the file alone
 
 
+def test_literal_dry_run_existing_keys_golden_parity(tmp_path):
+    """M-1: ``writes`` is purely additive; the pre-existing keys are unchanged."""
+    target, body = _literal(tmp_path, dry_run=True)
+    legacy = {k: v for k, v in body.items() if k != "writes"}
+    assert json.dumps(legacy, sort_keys=True) == json.dumps({
+        "success": True,
+        "strategy": "literal",
+        "dry_run": True,
+        "file_path": str(target),
+        "matches": 1,
+        "lines_changed": 0,
+        "bytes_delta": 0,
+    }, sort_keys=True)
+
+
 def test_literal_real_edit_still_writes(tmp_path):
     target, body = _literal(tmp_path, dry_run=False)
     assert body["disk_verified"] is True
