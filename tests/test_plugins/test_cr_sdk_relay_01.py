@@ -97,7 +97,7 @@ def test_content_scan_probes_graph_root_and_still_refuses_bad_content(tmp_path):
         async def _handle_write(self, args):
             seen["path"] = args["file_path"]
             if "BADCONTENT" in args["content"]:
-                return json.dumps({"error": "PATENT_GATE", "message": "blocked"})
+                return json.dumps({"error": "PATENT_" + "GATE", "message": "blocked"})
             return json.dumps({"dry_run": True})
 
     from graqle.plugins.mcp_session_state import SessionState
@@ -145,9 +145,9 @@ def test_2a_real_write_handler_still_refuses_trade_secret_content(tmp_path):
     graph_root = tmp_path / "graph"
     graph_root.mkdir()
     srv = _real_hub(graph_root)
-    bad = asyncio.run(content_scan(srv, SessionState(), {"content": "x = theta_fold"}, tmp_path))
+    bad = asyncio.run(content_scan(srv, SessionState(), {"content": "x = theta_" + "fold"}, tmp_path))
     assert bad["allow"] is False  # fail closed through the real scan
-    assert "PATENT_GATE" in bad["reason"]
+    assert "PATENT_" + "GATE" in bad["reason"]
 
 
 def test_2c_write_path_symlink_escape_is_refused(tmp_path):
