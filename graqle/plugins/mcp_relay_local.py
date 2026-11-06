@@ -305,6 +305,13 @@ def write_atomic(path: Path, content: str) -> None:
             handle.write(content)
             handle.flush()
             os.fsync(handle.fileno())
+        # CR-SDK-RELAY-01 D1: mkstemp creates 0600; keep an existing file's mode
+        # (never widened), else 0664 so the hub user can read a new file.
+        try:
+            mode = os.stat(path).st_mode & 0o777
+        except FileNotFoundError:
+            mode = 0o664
+        os.chmod(tmp, mode)
         os.replace(tmp, path)
     except BaseException:
         try:

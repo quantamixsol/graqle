@@ -101,12 +101,30 @@ def _write_checks(server: Any, state: SessionState, governance: Any, arguments: 
     return {"allow": True, "reason": "ok"}
 
 
+def _probe_path(server: Any, root: Path) -> Path:
+    """Probe location for the content scan, under the canonical graph root.
+
+    ``_handle_write`` confines to ``Path(_graph_file).resolve().parent``; the
+    probe must sit under that same resolved root (CWE-22 / CWE-367). A backend
+    -only graph (no file) falls back to the resolved session root.
+    """
+    import os
+
+    raw = getattr(server, "_graph_file", None)
+    if isinstance(raw, (str, Path)) and not str(raw).startswith("neo4j://"):
+        graph_root = Path(os.path.realpath(str(raw))).parent
+    else:
+        graph_root = Path(os.path.realpath(str(root)))
+    return graph_root / ".graqle" / "relay-gate-probe.txt"
+
+
 async def content_scan(server: Any, state: SessionState, arguments: dict[str, Any], root: Path) -> dict[str, Any]:
     """Run the hub's own write handler as a dry run, so its content scan applies.
 
-    The probe path is inside the session root on the hub; nothing is written.
+    The probe path is inside the hub's graph root (the same canonical root
+    ``_handle_write`` confines to); nothing is written.
     """
-    probe = root / ".graqle" / "relay-gate-probe.txt"
+    probe = _probe_path(server, root)
     with bind_session(state):
         raw = await server._handle_write({
             "file_path": str(probe), "content": arguments.get("content", ""), "dry_run": True,
