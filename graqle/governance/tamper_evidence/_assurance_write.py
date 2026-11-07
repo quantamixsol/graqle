@@ -55,6 +55,7 @@ from graqle.ontology.assurance_ops import (
     WRITE_ONCE_NODE_FIELDS,
     AssuranceOp,
 )
+from graqle.ontology.ordered_kinds import ORDERED_KIND_REGISTRY
 
 _NODE_RETURN = (
     "RETURN n.id AS id, n.assurance_type AS assurance_type, n.canonical_id AS canonical_id, "
@@ -106,9 +107,9 @@ _EDGE_RETURN = (
 )
 #: Static per kind: property names cannot be parameters. The caller never
 #: supplies these four; they are always the endpoint ids.
+#: One entry per registered ordered kind (CR-021 section 6.9), plus the generic one.
 _Q_CREATE_EDGE: dict[str, str] = {
-    "SUPERSEDES": _EDGE_MERGE + ", r.supersedes_in = b.id, r.supersedes_out = a.id" + _EDGE_RETURN,
-    "CORRECTS": _EDGE_MERGE + ", r.corrects_in = b.id, r.corrects_out = a.id" + _EDGE_RETURN,
+    **{k.name: _EDGE_MERGE + k.create_edge_set_clause() + _EDGE_RETURN for k in ORDERED_KIND_REGISTRY},
     "*": _EDGE_MERGE + _EDGE_RETURN,
 }
 
