@@ -63,7 +63,10 @@ def build_registry() -> TypedRegistry:
             PropertyConstraint(name="location_line", required=False, prop_type="int"),
             *prov,
         ],
-        description="A result reported in a scan document, recorded as written",
+        description=(
+            "A result reported in a scan document, recorded as written; "
+            "reported_level is the tool's own label, not a verdict"
+        ),
     )
     reg.register_edge_type(
         DEPENDS_ON, [BOM_COMPONENT], [BOM_COMPONENT],
@@ -77,7 +80,12 @@ def build_registry() -> TypedRegistry:
 
 
 def _line_of(text: str | None, needle: str | None) -> int | None:
-    """1-based line of the first quoted occurrence of ``needle``, else None."""
+    """1-based line of the first quoted occurrence of ``needle``, else None.
+
+    Caveat: this is a text search, so if the same value appears earlier in the
+    file (for example a rule id in a rule table before the result) the line
+    points at that earlier occurrence, not necessarily the element itself.
+    """
     if not text or not needle:
         return None
     idx = text.find(json.dumps(needle))
@@ -175,7 +183,11 @@ def ingest_spdx3(
 ) -> dict[str, Any]:
     """SPDX 3.0 JSON-LD: software/AI packages from ``@graph`` elements."""
     doc = _require_dict(doc, "SPDX 3.0")
-    elements = doc.get("@graph", doc.get("element"))
+    elements = doc.get("@graph")
+    if elements is None and "type" in doc:
+        # Official examples are single-element JSON-LD documents; the
+        # ``element`` list on SpdxDocument/Sbom holds references, not elements.
+        elements = [doc]
     if elements is None:
         raise IngestError("SPDX 3.0 document has no @graph")
     nodes: list[dict[str, Any]] = []
@@ -293,6 +305,6 @@ def ingest_file(path: str | Path) -> dict[str, Any]:
         return ingest_cyclonedx(doc, name, text)
     if "runs" in doc and "version" in doc:
         return ingest_sarif(doc, name, text)
-    if "@graph" in doc or "@context" in doc or "element" in doc:
+    if "@graph" in doc or "@context" in doc:
         return ingest_spdx3(doc, name, text)
     raise IngestError("unrecognised document format")
