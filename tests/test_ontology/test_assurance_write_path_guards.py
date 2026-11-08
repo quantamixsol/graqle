@@ -20,7 +20,8 @@ ROOT = Path(__file__).resolve().parents[2]
 PROTECTED: dict[str, str] = {
     # OD-01b (PR-374 round-1 research review): B1-B4 land in both files below.
     "graqle/governance/tamper_evidence/_assurance_write.py": (
-        "16121ceebf0b4c89d72b5ddf89382d82340a056eb7e1ed5ad0c7b2200e6c6405"
+        # Re-pinned (REL-089-P3, CR-021 s6.9): _Q_CREATE_EDGE derived from the ordered-kind registry.
+        "c4bc0bc52ec43bb8a746feb077bd260684f05681673b70bac899e706bc6765cf"
     ),
     "scripts/ci/assurance_write_path_gate.py": (
         "590fe197e77deb1436096c133f426ff17616bc7e42a585cc05cb33459af14ecc"
@@ -29,7 +30,8 @@ PROTECTED: dict[str, str] = {
     # coerces edge endpoint ids to str before the membership test; one line in
     # assurance_integrity.py, no behaviour change outside that coercion.
     "graqle/ontology/assurance_integrity.py": (
-        "9ec90d539e161b1937b48ddfa35396bfac2c46c1cd6e78cc61f14a384495a780"
+        # Re-pinned (REL-089-P3, CR-021 s6.9): kinds/cardinality/shapes derived from the registry.
+        "7ddf051cbd28a929a437a6028855cfdaea0bf7c578e60eec34859dc80792fe88"
     ),
 }
 

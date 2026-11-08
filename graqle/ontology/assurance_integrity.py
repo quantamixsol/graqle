@@ -52,6 +52,8 @@ from dataclasses import dataclass, field
 from datetime import datetime, timezone
 from typing import Any, Literal
 
+from graqle.ontology.ordered_kinds import ORDERED_KIND_REGISTRY
+
 __all__ = [
     "ASSURANCE_CONSTRAINTS",
     "ASSURANCE_CONSTRAINT_SHAPES",
@@ -93,22 +95,8 @@ ASSURANCE_CONSTRAINTS: dict[str, str] = {
         "CREATE CONSTRAINT assurance_version_unique IF NOT EXISTS FOR (n:CogniNode) "
         "REQUIRE (n.canonical_id, n.scope_key, n.valid_from) IS UNIQUE"
     ),
-    "relates_to_supersedes_in": (
-        "CREATE CONSTRAINT relates_to_supersedes_in IF NOT EXISTS "
-        "FOR ()-[r:RELATES_TO]-() REQUIRE r.supersedes_in IS UNIQUE"
-    ),
-    "relates_to_supersedes_out": (
-        "CREATE CONSTRAINT relates_to_supersedes_out IF NOT EXISTS "
-        "FOR ()-[r:RELATES_TO]-() REQUIRE r.supersedes_out IS UNIQUE"
-    ),
-    "relates_to_corrects_in": (
-        "CREATE CONSTRAINT relates_to_corrects_in IF NOT EXISTS "
-        "FOR ()-[r:RELATES_TO]-() REQUIRE r.corrects_in IS UNIQUE"
-    ),
-    "relates_to_corrects_out": (
-        "CREATE CONSTRAINT relates_to_corrects_out IF NOT EXISTS "
-        "FOR ()-[r:RELATES_TO]-() REQUIRE r.corrects_out IS UNIQUE"
-    ),
+    # the relationship cardinality constraints derive from the ordered-kind registry
+    **ORDERED_KIND_REGISTRY.constraints(),
 }
 
 #: What each constraint must ENFORCE: (type, label or rel type, properties).
@@ -121,22 +109,7 @@ ASSURANCE_CONSTRAINT_SHAPES: dict[str, tuple[str, str, tuple[str, ...]]] = {
         "CogniNode",
         ("canonical_id", "scope_key", "valid_from"),
     ),
-    "relates_to_supersedes_in": (
-        "RELATIONSHIP_PROPERTY_UNIQUENESS",
-        "RELATES_TO",
-        ("supersedes_in",),
-    ),
-    "relates_to_supersedes_out": (
-        "RELATIONSHIP_PROPERTY_UNIQUENESS",
-        "RELATES_TO",
-        ("supersedes_out",),
-    ),
-    "relates_to_corrects_in": ("RELATIONSHIP_PROPERTY_UNIQUENESS", "RELATES_TO", ("corrects_in",)),
-    "relates_to_corrects_out": (
-        "RELATIONSHIP_PROPERTY_UNIQUENESS",
-        "RELATES_TO",
-        ("corrects_out",),
-    ),
+    **ORDERED_KIND_REGISTRY.constraint_shapes(),
 }
 
 _DIGEST_PREFIX = "hmac-sha256:"
@@ -144,11 +117,8 @@ _KEY_LABEL = b"graqle.assurance.integrity.key.v1|"
 _NODE_LABEL = b"graqle.assurance.integrity.node.v1|"
 _EDGE_LABEL = b"graqle.assurance.integrity.edge.v1|"
 _ISO_UTC = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$")
-_ORDERED_KINDS = ("SUPERSEDES", "CORRECTS")
-_CARDINALITY = {
-    "SUPERSEDES": ("supersedes_in", "supersedes_out"),
-    "CORRECTS": ("corrects_in", "corrects_out"),
-}
+_ORDERED_KINDS = ORDERED_KIND_REGISTRY.names()
+_CARDINALITY = ORDERED_KIND_REGISTRY.cardinality()
 
 
 # ── keyring and digests ──────────────────────────────────────────────────────
@@ -302,20 +272,7 @@ def ordering_violation(
     Timestamps must be canonical ``YYYY-MM-DDTHH:MM:SSZ`` (one width, so string
     order is time order); anything else is a violation, never compared.
     """
-    vals = {}
-    for side, node in (("source", source), ("target", target)):
-        for f in ("asserted_at", "valid_from"):
-            v = node.get(f)
-            if not isinstance(v, str) or not _ISO_UTC.match(v):
-                return f"{side}.{f} missing or not canonical"
-            vals[(side, f)] = v
-    f_src = (vals[("source", "asserted_at")], vals[("source", "valid_from")])
-    f_tgt = (vals[("target", "asserted_at")], vals[("target", "valid_from")])
-    if not f_src > f_tgt:
-        return "(asserted_at, valid_from) does not strictly decrease from source to target"
-    if kind == "SUPERSEDES" and not vals[("source", "valid_from")] > vals[("target", "valid_from")]:
-        return "SUPERSEDES needs source.valid_from > target.valid_from"
-    return None
+    return ORDERED_KIND_REGISTRY.ordering_violation(kind, source, target)
 
 
 # ── verifier ─────────────────────────────────────────────────────────────────
@@ -369,14 +326,14 @@ _NODES_Q = (
 )
 _EDGES_Q = (
     "MATCH (a:CogniNode)-[r:RELATES_TO]->(b:CogniNode) "
-    "WHERE (r.kind IN $kinds OR r.integrity_digest IS NOT NULL OR r.supersedes_in IS NOT NULL "
-    "OR r.supersedes_out IS NOT NULL OR r.corrects_in IS NOT NULL OR r.corrects_out IS NOT NULL) "
+    "WHERE (r.kind IN $kinds OR r.integrity_digest IS NOT NULL OR "
+    + " OR ".join(f"r.{p} IS NOT NULL" for p in ORDERED_KIND_REGISTRY.all_cardinality_props())
+    + ") "
     "AND ($scope IS NULL OR r.scope_key = $scope) "
     "RETURN r.id AS edge_id, a.id AS source_id, b.id AS target_id, r.kind AS kind, "
     "r.scope_key AS scope_key, r.prov_event_id AS prov_event_id, r.asserted_at AS asserted_at, "
-    "r.supersedes_in AS supersedes_in, r.supersedes_out AS supersedes_out, "
-    "r.corrects_in AS corrects_in, r.corrects_out AS corrects_out, "
-    "r.integrity_digest AS digest, r.integrity_hmac_version AS version, "
+    + ", ".join(f"r.{p} AS {p}" for p in ORDERED_KIND_REGISTRY.all_cardinality_props())
+    + ", r.integrity_digest AS digest, r.integrity_hmac_version AS version, "
     "a.asserted_at AS a_asserted_at, a.valid_from AS a_valid_from, "
     "a.canonical_id AS a_canonical_id, "
     "b.asserted_at AS b_asserted_at, b.valid_from AS b_valid_from, b.canonical_id AS b_canonical_id"
