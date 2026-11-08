@@ -4,7 +4,14 @@ All notable changes to GraQle are documented in this file.
 
 ---
 
-## Unreleased
+## Unreleased (0.88.0 train)
+
+### Changed
+
+- **`graq grow`** (REL-088-P3, ports CR-GROW-01..03): incremental grow, chunk-hash comparison with batched embedding
+  on the Neo4j connector, and no implicit local rebuild.
+- **Neo4j connector lazy loading** (REL-088-P4, ports CR-DOG-04/05): `lazy_chunks` and `lazy_topology` load chunk
+  and topology data on demand instead of at graph load.
 
 ### Fixed
 

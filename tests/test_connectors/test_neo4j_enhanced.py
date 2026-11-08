@@ -58,6 +58,152 @@ class TestNeo4jLoad:
         assert nodes["n1"]["label"] == "Auth"
         assert len(edges) == 1
 
+    def test_load_strips_legacy_chunks_property_from_raw_properties(self):
+        """CR-DOG-04 PR #389 round-4 (B-1): a legacy ``chunks`` property
+        written directly on some pre-existing CogniNode records (predating
+        the dedicated ``:Chunk`` node model) must never survive into
+        ``node["properties"]`` -- that key is owned exclusively by
+        ``load_chunks()``/``load_chunks_for_nodes()``/``ensure_chunks_loaded()``.
+        Leaving it resident defeated ``graph.lazy_chunks=True``'s memory
+        target, since lazy mode skips the eager ``load_chunks()`` call but
+        this legacy property arrives from the raw node query regardless.
+        """
+        connector, driver = _make_connector()
+        connector._strip_chunks = True  # M-4: strip only under lazy_chunks
+        session = driver.session().__enter__()
+
+        node_record = MagicMock()
+        raw = {
+            "id": "n1", "label": "Auth", "type": "SERVICE",
+            "description": "Auth service",
+            "properties": {
+                "region": "eu",
+                "chunks": [{"text": "x" * 5000, "type": "text"}],
+            },
+        }
+        node_record.__getitem__ = lambda s, k: raw[k]
+        node_record.get = lambda k, d=None: raw.get(k, d)
+
+        session.run.side_effect = [[node_record], []]
+
+        nodes, _edges = connector.load()
+
+        assert "chunks" not in nodes["n1"]["properties"]
+        assert nodes["n1"]["properties"]["region"] == "eu"
+
+    def test_load_keeps_legacy_chunks_property_when_flag_off(self):
+        """M-4 (ALWAYS-9): with lazy_chunks off (strip_chunks=False, the
+        default) a legacy ``chunks`` node property and no :Chunk nodes must
+        load unchanged."""
+        connector, driver = _make_connector()
+        session = driver.session().__enter__()
+
+        legacy = [{"text": "legacy", "type": "text"}]
+        node_record = MagicMock()
+        raw = {
+            "id": "n1", "label": "Auth", "type": "SERVICE",
+            "description": "Auth service",
+            "properties": {"region": "eu", "chunks": legacy},
+        }
+        node_record.__getitem__ = lambda s, k: raw[k]
+        node_record.get = lambda k, d=None: raw.get(k, d)
+
+        session.run.side_effect = [[node_record], []]
+
+        nodes, _edges = connector.load()
+
+        assert nodes["n1"]["properties"]["chunks"] == legacy
+        assert nodes["n1"]["properties"]["region"] == "eu"
+
+    def test_load_preserves_legacy_embedding_property_from_raw_properties(self):
+        """CR-DOG-04 PR #389 round-10 (ALWAYS-9 fix; Research Lead design
+        note PROGRAMME/design_notes/CR-DOG-04-embedding-strip-byte-identical.md):
+        the round-6 strip of a legacy raw ``embedding`` property broke
+        flag-OFF byte-identical serialization on the default
+        (``lazy_chunks=False``) path -- ``workflow/seed.py``'s
+        ``to_runner_graph_dict()`` lifts ``props["embedding"]`` to a
+        top-level key for every ``from_neo4j()`` graph, and unlike
+        ``chunks`` (re-populated by ``load_chunks()``), nothing re-populates
+        a stripped ``embedding``. 64,711/77,270 live CogniNode records on
+        the SDK's own graph carry this property, so it must survive into
+        ``node["properties"]`` unchanged. The AC-3 memory-footprint
+        reduction the round-6 strip chased is deferred to CR-DOG-05, gated
+        behind ``lazy_chunks`` instead of applied unconditionally here.
+        """
+        connector, driver = _make_connector()
+        session = driver.session().__enter__()
+
+        node_record = MagicMock()
+        raw = {
+            "id": "n1", "label": "Auth", "type": "SERVICE",
+            "description": "Auth service",
+            "properties": {
+                "region": "eu",
+                "embedding": [0.1] * 1024,
+            },
+        }
+        node_record.__getitem__ = lambda s, k: raw[k]
+        node_record.get = lambda k, d=None: raw.get(k, d)
+
+        session.run.side_effect = [[node_record], []]
+
+        nodes, _edges = connector.load()
+
+        assert nodes["n1"]["properties"]["embedding"] == [0.1] * 1024
+        assert nodes["n1"]["properties"]["region"] == "eu"
+
+    def test_load_then_to_runner_graph_dict_lifts_the_preserved_embedding(self):
+        """CR-DOG-04 PR #389 round-10 (graq_review finding, test_coverage_gaps):
+        the unit test above proves ``load()`` preserves ``embedding`` in
+        isolation; this test chains the REAL ``load()`` output into
+        ``graqle.workflow.seed.to_runner_graph_dict()`` -- the single
+        serialization choke point ALWAYS-9 is about -- to prove the full
+        default-path (``lazy_chunks=False``) read-then-serialize chain lifts
+        the preserved ``embedding`` to the top level, exactly as it did
+        before the round-6 strip ever existed.
+        """
+        from graqle.core.node import CogniNode
+        from graqle.workflow.seed import to_runner_graph_dict
+
+        connector, driver = _make_connector()
+        session = driver.session().__enter__()
+
+        node_record = MagicMock()
+        raw = {
+            "id": "n1", "label": "Auth", "type": "SERVICE",
+            "description": "Auth service",
+            "properties": {
+                "region": "eu",
+                "embedding": [0.1] * 1024,
+            },
+        }
+        node_record.__getitem__ = lambda s, k: raw[k]
+        node_record.get = lambda k, d=None: raw.get(k, d)
+
+        session.run.side_effect = [[node_record], []]
+
+        nodes, _edges = connector.load()
+
+        class _StubGraph:
+            def __init__(self, nodes: dict) -> None:
+                self.nodes = {
+                    nid: CogniNode(
+                        id=nid,
+                        label=n["label"],
+                        entity_type=n["type"],
+                        description=n["description"],
+                        properties=n["properties"],
+                    )
+                    for nid, n in nodes.items()
+                }
+                self.edges: dict = {}
+
+        d = to_runner_graph_dict(_StubGraph(nodes))
+
+        n1_out = next(n for n in d["nodes"] if n["id"] == "n1")
+        assert n1_out["embedding"] == [0.1] * 1024
+        assert n1_out.get("properties", {}).get("region") == "eu"
+
     def test_load_chunks(self):
         connector, driver = _make_connector()
         session = driver.session().__enter__()

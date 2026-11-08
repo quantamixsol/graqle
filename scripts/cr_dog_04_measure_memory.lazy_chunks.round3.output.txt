@@ -1,0 +1,39 @@
+Command: python scripts/cr_dog_04_measure_memory.py --lazy-chunks
+Head: 6b873768a6a4d3c5c957ac2e3c42123eff47eadd (re-run on this head, PR #389 round-3 gate finding)
+Graph: this project's own graqle.yaml (connector: neo4j, embeddings.backend: bedrock)
+
+stage0_interpreter_boot: private_mb=6.9
+lazy_chunks=True
+stage1_after_import_graqle: private_mb=523.5 delta_mb=516.5
+torch_in_sys_modules_after_import=False
+sentence_transformers_in_sys_modules_after_import=False
+stage2_after_from_neo4j: private_mb=4372.4 delta_mb=3848.9
+nodes=77270 edges=252802
+nodes_with_chunks_resident_in_memory=73963 total_chunk_text_chars_resident_in_memory=99379795
+ac3_target_4096mb_met=False
+
+NOTE (honest negative result, not claimed as AC-3-met): with lazy_chunks=True,
+connector.load_chunks() (the all-node Chunk-node query this PR added the flag
+around) is correctly skipped, but node.properties["chunks"] is still populated
+for 73,963 nodes from a *different*, pre-existing source: the main node query's
+`properties(n)` (graqle/connectors/neo4j.py Neo4jConnector.load()) returns a raw
+`chunks` property that already exists directly on some CogniNode records in
+this live graph -- a legacy/duplicate copy outside the newer dedicated :Chunk
+node model this PR's load_chunks()/load_chunks_for_nodes() query against, and
+larger (99,379,795 chars vs. 12,648,391). This PR does not strip that raw
+property, so AC-3 is not met by this mechanism alone on this graph. Not fixed
+here: stripping it symmetrically with the write path (neo4j.py save() already
+excludes "chunks" from flattened properties) would change the flag-OFF
+(default) read path's output for any node whose legacy "chunks" and new
+Chunk-node sets differ, which is an ALWAYS-9 byte-identical risk requiring a
+design decision, not a one-line fix bundled into this PR. Reported as a
+follow-up finding.
+
+RETAINED HERE (round-4 superseded this result): round-4 fixed the root cause
+this NOTE identified (Neo4jConnector.load() now strips the legacy "chunks"
+property). The current, reproducible run for this head is committed as
+scripts/cr_dog_04_measure_memory.lazy_chunks.output.txt, which now shows
+nodes_with_chunks_resident_in_memory=0. This file is kept only as the
+artefact backing the round-3 73,963 / 99,379,795 figures cited in the test
+docstring and the NOTE in that file -- it is historical, not a claim about
+the current head's behaviour.
