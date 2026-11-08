@@ -27,13 +27,6 @@ All notable changes to GraQle are documented in this file.
   path argument is confined to it. Non-object tool arguments are refused. `--projects` still needs the
   Team or Enterprise edition.
 
----
-## Unreleased (0.88.0 train)
-
-### Changed
-
-- **`graq grow`** (REL-088-P3, ports CR-GROW-01..03): incremental grow, chunk-hash comparison with batched embedding
-  on the Neo4j connector, and no implicit local rebuild.
 ### Added
 
 - `graq doctor` now shows the detected edition in its header (for example `community edition`) on every run,
