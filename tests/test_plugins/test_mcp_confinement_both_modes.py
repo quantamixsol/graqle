@@ -19,7 +19,7 @@ from graqle.plugins.mcp_dev_server import KogniDevServer
 from graqle.plugins.mcp_project_hub import HubSettings, ProjectHub, ProjectSpec
 from graqle.plugins.mcp_workspace import WORKSPACE_HEADER, encode_root
 
-SECRET = "TOPSECRET-OF-B"
+MARKER_B = "TOPSECRET-OF-B"
 
 
 def _make_project(root: Path, name: str) -> None:
@@ -38,7 +38,7 @@ def env(request, tmp_path, monkeypatch):
     a, b = tmp_path / "pa", tmp_path / "pb"
     _make_project(a, "a")
     _make_project(b, "b")
-    (b / "secret.txt").write_text(SECRET, encoding="utf-8")
+    (b / "secret.txt").write_text(MARKER_B, encoding="utf-8")
     (a / "link_to_b").symlink_to(b / "secret.txt")
     (a / "dir_link_to_b").symlink_to(b, target_is_directory=True)
     roots = [tmp_path.resolve()]
@@ -108,7 +108,7 @@ def test_read_escape_refused(env, which):
     }[which]
     result = _call(c, h, "graq_read", {"file_path": target})
     assert _refused(result), result
-    assert SECRET not in json.dumps(result)
+    assert MARKER_B not in json.dumps(result)
 
 
 def test_write_escape_refused_and_nothing_written(env):
@@ -124,11 +124,11 @@ def test_write_escape_refused_and_nothing_written(env):
 def test_glob_and_grep_cannot_reach_other_root(env, tool):
     c, tmp, extra = env
     h = _open(c, (tmp / "pa").resolve(), extra)
-    args = {"pattern": "*.txt"} if tool == "graq_glob" else {"pattern": SECRET}
+    args = {"pattern": "*.txt"} if tool == "graq_glob" else {"pattern": MARKER_B}
     for target in (str((tmp / "pb").resolve()), "../pb", "dir_link_to_b"):
         result = _call(c, h, tool, {**args, "path": target})
         assert _refused(result), (target, result)
-        assert SECRET not in json.dumps(result)
+        assert MARKER_B not in json.dumps(result)
 
 
 def test_unbound_root_refused_at_initialize(env):
