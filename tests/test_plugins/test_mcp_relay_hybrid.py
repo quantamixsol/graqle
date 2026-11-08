@@ -334,8 +334,18 @@ def test_mixed_user_dry_run_does_not_write(hub, tmp_path):
     assert (tmp_path / "m.txt").read_text() == "one\ntwo\nthree\n"
 
 
-def test_mixed_read_only_tools_are_forwarded_without_local_files(hub, tmp_path):
+def test_mixed_review_is_forwarded_once_with_confined_local_files(hub, tmp_path):
+    # CR-SDK-RELAY-01 D3: review is read-only (one forward, no write) but now carries the file text
     replies = session(hub.url, tmp_path, ("graq_review", {"file_path": "m.txt"}))
+    assert not is_error(replies[0])
+    forwarded = [m for m in hub.mcp_calls if m.get("method") == "tools/call"]
+    assert len(forwarded) == 1 and isinstance(forwarded[0]["params"]["arguments"].get("local_files"), dict)
+
+
+def test_other_read_only_tools_are_forwarded_without_local_files(hub, tmp_path):
+    # CR-SDK-RELAY-01: local_files is attached for graq_review only
+    (tmp_path / "m.txt").write_text("x\n")
+    replies = session(hub.url, tmp_path, ("graq_context", {"file_path": "m.txt"}))
     assert not is_error(replies[0])
     forwarded = [m for m in hub.mcp_calls if m.get("method") == "tools/call"]
     assert len(forwarded) == 1 and "local_files" not in forwarded[0]["params"]["arguments"]

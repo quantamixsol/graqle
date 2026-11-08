@@ -8825,6 +8825,8 @@ class KogniDevServer(PerSessionStateMixin):
                 "matches": 1,
                 "lines_changed": abs(lines_after - lines_before),
                 "bytes_delta": bytes_delta,
+                # CR-SDK-RELAY-01 D1: the hybrid relay applies only ``writes``
+                "writes": [{"file_path": file_path, "content": new_file}],
             })
 
         # Step 5: write backup before touching the target
@@ -11005,6 +11007,14 @@ class KogniDevServer(PerSessionStateMixin):
 
         # Gather content
         content = diff
+        # CR-SDK-RELAY-01 D3: the hybrid relay attaches the confined local file
+        # text (workspace-relative keys); review it instead of resolving the
+        # path against the hub's graph root.
+        _local = args.get("local_files")
+        if not content and file_path and isinstance(_local, dict):
+            _attached = _local.get(file_path)
+            if isinstance(_attached, str):
+                content = _attached
         if not content and file_path:
             # B3: Use shared _resolve_file_path (replaces inline code)
             try:
