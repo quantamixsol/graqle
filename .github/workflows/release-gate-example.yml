@@ -34,6 +34,18 @@ jobs:
         with:
           fetch-depth: 0  # full history needed for diff
 
+      # 2026-11-11: graqle.json is gitignored, so the gate's prediction step had no knowledge graph and failed closed
+      # (FileNotFoundError: 'graqle.json' -> prediction_error). Build it from the checkout first, as graqle-scan.yml does.
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Build the knowledge graph the gate reasons over
+        run: |
+          pip install graqle
+          graq scan repo . --output graqle.json
+
       - name: Run GraQle Release Gate
         uses: graqle/release-gate@v1
         with:
