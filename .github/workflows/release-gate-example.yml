@@ -46,6 +46,21 @@ jobs:
           pip install graqle
           graq scan repo . --output graqle.json
 
+      # 2026-11-12: with the graph present the gate still failed closed ('No backend assigned for node ... Call
+      # set_default_backend()'): the reasoning step needs a model backend. Owner approved Bedrock in CI (spend and the
+      # repo AWS secrets, 2026-11-12). Same model and region as the shared hubs; one reasoning pass per gate run.
+      - name: Configure the model backend for the gate
+        run: |
+          cat > graqle.yaml <<'CFG'
+          graph:
+            connector: networkx
+            path: graqle.json
+          model:
+            backend: bedrock
+            model: eu.anthropic.claude-haiku-4-5-20251001-v1:0
+            region: eu-north-1
+          CFG
+
       - name: Run GraQle Release Gate
         uses: graqle/release-gate@v1
         with:
@@ -53,6 +68,9 @@ jobs:
           strict: 'true'
         env:
           GRAQLE_LICENSE: ${{ secrets.GRAQLE_LICENSE }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: eu-north-1
 
   # VS Code Marketplace gate (uncomment if you publish an extension)
   # release-gate-vscode:
