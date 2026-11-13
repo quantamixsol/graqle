@@ -43,7 +43,7 @@ jobs:
 
       - name: Build the knowledge graph the gate reasons over
         run: |
-          pip install graqle
+          pip install "graqle[api]"   # [api] brings boto3, which the Bedrock backend needs
           graq scan repo . --output graqle.json
 
       # 2026-11-12: with the graph present the gate still failed closed ('No backend assigned for node ... Call
@@ -59,6 +59,8 @@ jobs:
             backend: bedrock
             model: eu.anthropic.claude-haiku-4-5-20251001-v1:0
             region: eu-north-1
+          activation:
+            max_nodes: 12   # cap the reasoning round: unconstrained it projected 1,492 LLM calls (max_llm_calls halt at 59)
           CFG
 
       - name: Run GraQle Release Gate
