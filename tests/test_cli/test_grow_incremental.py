@@ -498,6 +498,75 @@ class TestChunkEmbedFailCloses:
         assert grow_last.exists()
 
 
+# ───── REL-088-REL B-1: Neo4j connect/save failure must not record grow_last ─
+class TestNeo4jUnavailableFailsClosed:
+    def test_write_neo4j_returns_true_when_connector_unavailable(self, monkeypatch):
+        class _Boom:
+            def __init__(self, **kwargs):
+                raise RuntimeError("neo4j down")
+
+        monkeypatch.setattr("graqle.connectors.neo4j.Neo4jConnector", _Boom)
+        assert grow_mod._write_neo4j(
+            [{"id": "a.py"}], [], {"a.py"},
+            embed=False, config="graqle.yaml", quiet=True,
+        ) is True
+
+    def test_write_neo4j_returns_true_when_save_fails(self, monkeypatch):
+        class _SaveBoom:
+            def __init__(self, **kwargs):
+                pass
+
+            def save(self, nodes, edges):
+                raise RuntimeError("write failed")
+
+        monkeypatch.setattr("graqle.connectors.neo4j.Neo4jConnector", _SaveBoom)
+        assert grow_mod._write_neo4j(
+            [{"id": "a.py"}], [], {"a.py"},
+            embed=False, config="graqle.yaml", quiet=True,
+        ) is True
+
+    @pytest.mark.parametrize("fail_at", ["connect", "save"])
+    def test_grow_neo4j_unavailable_exits_nonzero_and_skips_grow_last(
+        self, monkeypatch, tmp_path, fail_at
+    ):
+        monkeypatch.chdir(tmp_path)
+        _seed_graph_json(tmp_path)
+        monkeypatch.setattr(grow_mod, "_get_changed_files",
+                            lambda since=None, ref=None: ["new.py"])
+        monkeypatch.setattr(grow_mod, "_get_deleted_files",
+                            lambda since=None, ref=None: [])
+        monkeypatch.setattr(
+            grow_mod, "_incremental_scan",
+            lambda root, changed, ref=None: (
+                [{"id": "new.py", "label": "new", "type": "PythonModule",
+                  "description": "new module"}],
+                [],
+            ),
+        )
+        monkeypatch.setattr(grow_mod, "_embed_local", lambda *a, **k: None)
+
+        class _Down:
+            def __init__(self, **kwargs):
+                if fail_at == "connect":
+                    raise RuntimeError("neo4j down")
+
+            def save(self, nodes, edges):
+                raise RuntimeError("write failed")
+
+        monkeypatch.setattr("graqle.connectors.neo4j.Neo4jConnector", _Down)
+
+        with pytest.raises(typer.Exit) as exc_info:
+            grow_mod.grow_command(
+                quiet=True, full=False, config="graqle.yaml", embed=False,
+                backend="neo4j", since=None, ref=None, cloud_sync=False,
+            )
+        assert exc_info.value.exit_code == 1
+        assert not (tmp_path / ".graqle" / "grow_last").exists()
+        # graqle.json is still written (work is never lost).
+        data = json.loads((tmp_path / "graqle.json").read_text(encoding="utf-8"))
+        assert "new.py" in {n["id"] for n in data["nodes"]}
+
+
 # ───────── --full cannot be combined with --since/--ref (N-1 coverage) ─────
 class TestFullSinceRefConflict:
     def test_full_and_since_raises_bad_parameter(self):

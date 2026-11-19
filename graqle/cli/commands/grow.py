@@ -451,9 +451,11 @@ def _write_neo4j(
         required change 2) — the caller (``grow_command``) must then exit
         non-zero and skip recording ``.graqle/grow_last``, since the grow is
         incomplete: some chunks are not queryable at their current content.
-        False in every other case, including "Neo4j unavailable" and
-        "embedding crashed outright", which stay graceful per CR-GROW-01 —
-        only a per-chunk failure reported by ``save_chunks`` fails closed.
+        Also True when the Neo4j connector cannot be built or
+        ``connector.save`` fails (REL-088-REL B-1): the delta never reached
+        Neo4j, so the grow is not complete. graqle.json is still written.
+        False otherwise, including "embedding crashed outright", which
+        stays graceful per CR-GROW-01.
     """
     try:
         from graqle.config.settings import GraqleConfig
@@ -480,7 +482,7 @@ def _write_neo4j(
             "wrote graqle.json only; new nodes not in Neo4j until reachable.",
             exc,
         )
-        return False
+        return True
 
     # Build nodes/edges dicts keyed by id from this grow's delta only.
     nodes = {n["id"]: n for n in new_nodes if isinstance(n, dict) and "id" in n}
@@ -495,7 +497,7 @@ def _write_neo4j(
         logger.info(
             "Neo4j write unavailable (%s) — wrote graqle.json only.", exc
         )
-        return False
+        return True
 
     if not embed:
         return False
@@ -881,10 +883,10 @@ def grow_command(
         # scheduled/hook grow escalates instead of reporting false success.
         if not quiet:
             console.print(
-                "[red]Neo4j chunk embedding failed for one or more chunks "
-                "after retries — grow not marked complete.[/red]"
+                "[red]Neo4j write or chunk embedding failed — grow not "
+                "marked complete.[/red]"
             )
-        logger.error("grow aborted: persistent Neo4j chunk embedding failure")
+        logger.error("grow aborted: Neo4j write or chunk embedding failure")
         raise typer.Exit(1)
 
     _record_grow_last(root, ref or "HEAD")

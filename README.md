@@ -142,6 +142,21 @@ This is a policy-scoped authorisation at evidence tier BASELINE. It is not infor
 and is not a safety verification. Evidence-fed scoring arrives in 0.88 (CR-DAG-088-1).
 `python scripts/dag_wheel_e2e.py` runs these steps against the built wheel in a clean virtualenv.
 
+### Lower memory for Neo4j-backed servers (opt-in)
+
+Two settings in the `graph:` section of `graqle.yaml` reduce what `Graqle.from_neo4j()` keeps in memory. Both default to `false`; with both off, loading behaves as before.
+
+```yaml
+graph:
+  connector: neo4j
+  lazy_chunks: true     # skip loading every node's chunk text at start-up
+  lazy_topology: true   # leave the raw `embedding` node property out of the loaded graph
+```
+
+1. Add the lines above to `graqle.yaml` and restart the server or process that calls `Graqle.from_neo4j()`.
+2. `lazy_chunks`: chunk text is not loaded at start-up. Use it for long-lived servers whose activation queries the Neo4j vector index directly. Leave it off where chunk text is needed in-process (`graq rebuild`, `graq grow`, local JSON graphs).
+3. `lazy_topology`: only the raw `embedding` node property is dropped from the loaded graph; nodes, edges and other properties are loaded as usual. The embedding is fetched per node on demand with `Graqle.fetch_embeddings_transient()`.
+
 ---
 
 ## Trust
