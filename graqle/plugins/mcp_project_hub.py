@@ -176,8 +176,8 @@ class ProjectHub:
         return name in self._entries
 
     def root_of(self, name: str) -> Path:
-        """The (resolved) project root a session bound to *name* is confined to."""
-        return self._entries[name].spec.root
+        """Resolved root directory of project *name* (``KeyError`` if unknown)."""
+        return self._entries[name].spec.root.resolve()
 
     def status(self, name: str) -> str:
         return self._entries[name].state

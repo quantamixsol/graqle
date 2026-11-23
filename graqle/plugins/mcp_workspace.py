@@ -6,9 +6,10 @@ at ``initialize`` (see ``mcp_http_transport``), checks it against the
 ``--allowed-roots`` allow-list and confines every path argument of a tool call
 to it.
 
-Threat model: sessions are our own builders under one OS user, so the goal is
-"no mix-ups", not hostile-tenant isolation. ``graq_bash`` keeps its stdio
-guarantees (cwd + existing gates) and is not sandboxed here.
+The same code confines single-server and multi-project hub sessions
+(CR-INFRA-02g); in hub mode the bound root must also lie inside the project's
+root. ``graq_bash`` keeps its stdio guarantees (cwd + existing gates) and is
+not sandboxed here.
 """
 
 from __future__ import annotations

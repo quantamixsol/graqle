@@ -1,0 +1,59 @@
+Command: python scripts/cr_dog_04_measure_memory.py
+Head: 2b68c813 (re-run on this head, PR #389 round-10 gate response -- the
+round-10 fix removes the round-6 unconditional legacy "embedding" strip from
+Neo4jConnector.load() to restore flag-OFF byte-identical to_runner_graph_dict()
+serialization (ALWAYS-9); see
+graqle/connectors/neo4j.py and the Research Lead design note
+PROGRAMME/design_notes/CR-DOG-04-embedding-strip-byte-identical.md)
+Graph: this project's own graqle.yaml (connector: neo4j, embeddings.backend: bedrock)
+
+stage0_interpreter_boot: private_mb=6.9
+lazy_chunks=False
+stage1_after_import_graqle: private_mb=523.6 delta_mb=516.7
+torch_in_sys_modules_after_import=False
+sentence_transformers_in_sys_modules_after_import=False
+stage2_after_from_neo4j: private_mb=4247.2 delta_mb=3723.6
+nodes=77277 edges=252816
+nodes_with_chunks_resident_in_memory=77085 total_chunk_text_chars_resident_in_memory=12649134
+nodes_with_legacy_embedding_property_in_neo4j=64711 legacy_embedding_dims=1024 resident_float_count_if_loaded_into_properties=66264064
+stage3_after_forced_sentence_transformers_fallback: private_mb=4949.5 delta_mb=702.3
+torch_in_sys_modules_after_fallback=True
+sentence_transformers_in_sys_modules_after_fallback=True
+
+NOTE (round-10 gate response): the round-6 "embedding" strip is REMOVED from
+Neo4jConnector.load() this round (ALWAYS-9 fix). stage2_after_from_neo4j is
+back to private_mb=4247.2 -- matching the round-4/round-5 figure of 4247.1MB
+(scripts/cr_dog_04_measure_memory.baseline.round4.output.txt) within
+run-to-run noise -- confirming the embedding property is resident again on
+the flag-OFF default path, the same as before the round-6 strip. This is the
+re-confirmed byte-identical baseline the Research Lead design note
+(CR-DOG-04-embedding-strip-byte-identical.md) requires: the 64,711/77,270
+legacy "embedding" nodes (66,264,064 floats) and the 77,085-node/12,649,134-char
+chunk-text figures are both resident on this head's default path, same as
+they were before any PR #389 "embedding"-stripping change existed.
+resident_float_count_if_loaded_into_properties remains a Neo4j-direct-Cypher
+diagnostic figure, independent of what Neo4jConnector.load() strips -- it is
+unaffected by this round's revert and matches every prior round's figure.
+
+NOTE (round-9, retained): the round-7/round-8 history below this point is
+retained verbatim as a historical record of the round-6 "embedding" strip
+that round-10 now reverts.
+
+NOTE (round-7 gate response, retained historical context -- the embedding
+strip these notes describe no longer exists in Neo4jConnector.load() as of
+round-10): the nodes_with_legacy_embedding_property_in_neo4j stage queries
+Neo4j directly for the legacy raw "embedding" node property -- independent of
+whether Neo4jConnector.load() strips it from the Python-side properties dict
+-- so this figure is reproducible on this head regardless of the round-6/
+round-10 fix state. It confirms the previously-uncommitted diagnostic figures
+cited in graqle/connectors/neo4j.py and
+tests/test_connectors/test_neo4j_enhanced.py: 64,711/77,270 CogniNode records
+carry the legacy property, each a 1024-dim vector (66,264,064 floats total if
+resident in graph.nodes[...].properties).
+
+NOTE (round-6 fix, retained historical context -- reverted in round-10):
+stage2_after_from_neo4j private_mb dropped from 4247.1 (round-4/round-5
+baseline, same flag-OFF path) to 1619.7 by excluding the legacy raw
+"embedding" node property. This round-10 artefact shows that figure restored
+to 4247.2, confirming the round-6 strip has been fully reverted on the
+flag-OFF default path.

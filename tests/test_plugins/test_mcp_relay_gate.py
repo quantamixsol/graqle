@@ -169,7 +169,7 @@ def test_snapshot_version_changes_with_the_graph(tmp_path):
     assert len(json.dumps(v2)) < 65536
 
 
-def test_hub_mode_has_no_side_channel_and_denies():
+def test_hub_mode_has_no_side_channel_and_denies(tmp_path):
     class FakeHubObj:
         def has(self, name):
             return True
@@ -177,7 +177,7 @@ def test_hub_mode_has_no_side_channel_and_denies():
         async def dispatch(self, project, message):
             return None
 
-    client = TestClient(create_app(hub=FakeHubObj()))
+    client = TestClient(create_app(hub=FakeHubObj(), allowed_roots=[tmp_path]))
     r = client.post("/relay/gate", json={"tool": "graq_bash"}, headers={"Mcp-Session-Id": "x"})
     assert r.status_code == 403 and r.json()["allow"] is False
 
