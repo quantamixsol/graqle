@@ -67,7 +67,17 @@ def test_serve_with_invalid_projects_file_refuses_to_start(tmp_path, monkeypatch
     bad = tmp_path / "projects.yaml"
     bad.write_text("projects: {}\n", encoding="utf-8")
     result = CliRunner().invoke(
-        app, ["mcp", "serve", "--transport", "http", "--projects", str(bad)]
+        app, ["mcp", "serve", "--transport", "http", "--projects", str(bad), "--allowed-roots", str(tmp_path)]
     )
     assert result.exit_code == 2
     assert "non-empty 'projects' mapping" in result.output
+
+
+def test_serve_projects_without_allowed_roots_refuses_to_start(tmp_path, monkeypatch):
+    """CR-INFRA-02g: hub mode needs --allowed-roots exactly like single-server mode."""
+    monkeypatch.setattr("graqle.licensing.manager.has_feature", lambda feature: True)
+    ok = tmp_path / "projects.yaml"
+    ok.write_text(f"projects:\n  a:\n    root: {tmp_path}\n", encoding="utf-8")
+    result = CliRunner().invoke(app, ["mcp", "serve", "--transport", "http", "--projects", str(ok)])
+    assert result.exit_code == 2
+    assert "--allowed-roots" in result.output

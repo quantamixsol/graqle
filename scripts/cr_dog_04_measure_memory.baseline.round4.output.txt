@@ -1,0 +1,40 @@
+Command: python scripts/cr_dog_04_measure_memory.py
+Head: fedddccffe8f4d5ede5c1c200c06223252a2b213 (re-run on this head, PR #389 round-4 fix --
+ALWAYS-9 check: confirms the flag-OFF default path is unaffected by the round-4
+Neo4jConnector.load() legacy-"chunks"-property strip)
+Graph: this project's own graqle.yaml (connector: neo4j, embeddings.backend: bedrock)
+
+stage0_interpreter_boot: private_mb=7.0
+lazy_chunks=False
+stage1_after_import_graqle: private_mb=523.5 delta_mb=516.5
+torch_in_sys_modules_after_import=False
+sentence_transformers_in_sys_modules_after_import=False
+stage2_after_from_neo4j: private_mb=4247.1 delta_mb=3723.6
+nodes=77270 edges=252802
+nodes_with_chunks_resident_in_memory=77078 total_chunk_text_chars_resident_in_memory=12648391
+stage3_after_forced_sentence_transformers_fallback: private_mb=4949.9 delta_mb=702.8
+torch_in_sys_modules_after_fallback=True
+sentence_transformers_in_sys_modules_after_fallback=True
+
+NOTE (round-4 ALWAYS-9 verification): nodes_with_chunks_resident_in_memory=77078
+and total_chunk_text_chars_resident_in_memory=12648391 are IDENTICAL to the
+round-3 run above (same two figures, stage2/stage3 deltas within <0.6MB
+measurement noise). This demonstrates empirically -- not just by code
+inspection -- that stripping the legacy raw "chunks" property in
+Neo4jConnector.load() (round-4, B-1) has zero observable effect on the
+flag-OFF (default) path on this graph: connector.load_chunks() (the
+dedicated :Chunk-node query) already supplies every node that previously
+carried the legacy property with the same or richer chunk content, so no
+node lost or changed its resident chunk text when lazy_chunks=False.
+
+RETAINED HERE (round-7 gate response): round-6 fixed the residual cost this
+run's NOTE did not yet address -- the legacy raw "embedding" property (not
+directly measured by this harness until round-7's
+nodes_with_legacy_embedding_property_in_neo4j stage) -- dropping stage2's
+private_mb from this run's 4247.1 to 1619.7 on the current head. The
+current, reproducible run for the current head is committed as
+scripts/cr_dog_04_measure_memory.baseline.output.txt. This file is kept
+only as the artefact backing the round-4/round-5 4247.1MB / +3723.6MB
+flag-OFF-path figures cited in graqle/core/graph.py and
+tests/test_core/test_cr_dog_04_memory_footprint.py -- it is historical, not
+a claim about the current head's behaviour.

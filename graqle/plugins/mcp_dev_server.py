@@ -5110,7 +5110,14 @@ class KogniDevServer(PerSessionStateMixin):
                     "hint": "Use graq_inspect with stats=true to see available nodes.",
                 })
             neighbors = self._get_neighbor_summaries(node.id)
-            props = self._redact(node.properties)
+            # CR-DOG-05: with graph.lazy_topology the raw embedding property is
+            # not resident; merge it into this response only (the resident
+            # node is not mutated) so the output matches flag-off.
+            node_props = dict(node.properties)
+            restored = graph.fetch_embeddings_transient([node.id])
+            if node.id in restored:
+                node_props["embedding"] = restored[node.id]
+            props = self._redact(node_props)
             return json.dumps({
                 "id": node.id,
                 "label": node.label,

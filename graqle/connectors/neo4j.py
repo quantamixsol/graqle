@@ -17,12 +17,13 @@ import hashlib
 import logging
 import os
 import re
+import time
 from collections import defaultdict
 from collections.abc import Iterator
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from contextlib import contextmanager
 from datetime import datetime
-from typing import Any
+from typing import Any, Callable
 
 from graqle.config.exceptions import ENV_FLAG
 from graqle.connectors.base import BaseConnector
@@ -132,6 +133,74 @@ def _batch_quarter_of(committed_at_iso: Any) -> str:
     return f"{dt.year}-Q{quarter}"
 
 
+#: CR-GROW-02: substrings that identify a transient (retryable) embedding
+#: backend error -- Bedrock/Titan throttling and transient model errors,
+#: whether raised as a botocore ClientError or any other exception shape.
+_TRANSIENT_EMBED_MARKERS: tuple[str, ...] = (
+    "throttl",
+    "modelerror",
+    "serviceunavailable",
+    "toomanyrequests",
+    "timeout",
+    "rate exceeded",
+    "rate limit",
+)
+
+
+def _chunk_content_hash(text: str) -> str:
+    """Stable content hash for a chunk's text (CR-GROW-02).
+
+    Used to decide whether a chunk needs re-embedding: unchanged text keeps
+    its existing Neo4j vector, so a one-line change to a large file re-embeds
+    only the chunk(s) whose text actually changed, not every chunk of that
+    file (the #377 incident this CR traces to).
+    """
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
+def _is_transient_embed_error(exc: Exception) -> bool:
+    """True if `exc` looks like a retryable embedding-backend error (CR-GROW-02).
+
+    Matches Bedrock/Titan throttling and transient-model errors (botocore
+    ClientError error codes, or any exception whose type/message names the
+    condition) so retry+backoff targets only transient failures -- a
+    non-transient error (bad input, auth failure, ...) fails immediately
+    instead of wasting retries on something retrying can never fix.
+    """
+    code = ""
+    response = getattr(exc, "response", None)
+    if isinstance(response, dict):
+        code = str(response.get("Error", {}).get("Code", ""))
+    haystack = f"{type(exc).__name__} {code} {exc}".lower()
+    return any(marker in haystack for marker in _TRANSIENT_EMBED_MARKERS)
+
+
+def _embed_with_retry(
+    embed_fn: Callable[[str], Any],
+    text: str,
+    max_retries: int,
+    base_delay: float,
+    sleep_fn: Callable[[float], None],
+) -> Any:
+    """Call `embed_fn(text)`, retrying transient errors with exponential backoff.
+
+    Non-transient errors (per `_is_transient_embed_error`) are re-raised
+    immediately, and a transient error is re-raised once `max_retries` is
+    exhausted -- CR-GROW-02 required change 2 reserves retry+backoff for
+    throttling/ModelError, and still fails a persistently-failing chunk
+    closed (the caller counts it as failed; nothing is marked grown).
+    """
+    attempt = 0
+    while True:
+        try:
+            return embed_fn(text)
+        except Exception as exc:  # noqa: BLE001 -- re-raised below when not transient/exhausted
+            if attempt >= max_retries or not _is_transient_embed_error(exc):
+                raise
+            sleep_fn(min(base_delay * (2 ** attempt), 8.0))
+            attempt += 1
+
+
 class Neo4jConnector(BaseConnector):
     """Load/save graph data from/to a Neo4j database.
 
@@ -154,7 +223,18 @@ class Neo4jConnector(BaseConnector):
         edge_query: str | None = None,
         vector_index_name: str = "cogni_chunk_embedding_index",
         embedding_dimension: int = 1024,
+        strip_embedding: bool = False,
+        strip_chunks: bool = False,
     ) -> None:
+        # M-4: when True (graph.lazy_chunks), load() drops the legacy raw
+        # `chunks` node property; chunks come from ensure_chunks_loaded().
+        # Default False = legacy property kept, byte-identical.
+        self._strip_chunks = strip_chunks
+        # CR-DOG-05: when True, load() leaves the legacy raw `embedding`
+        # node property out of the resident topology; it is fetched on
+        # demand via load_embeddings_for_nodes(). Default False = the
+        # previous behaviour, byte-identical.
+        self._strip_embedding = strip_embedding
         self._uri = uri
         self._username = username
         self._password = password
@@ -228,8 +308,52 @@ class Neo4jConnector(BaseConnector):
                 # 'type'". 0.79.0 tolerated it; the 0.83.0 hydrator collides.
                 # The writer already excludes the same keys (see `save`), so
                 # this restores symmetry between the read and write paths.
+                #
+                # CR-DOG-04 PR #389 round-4 (B-1): `chunks` MUST also be in
+                # this list. Chunk text is owned exclusively by the dedicated
+                # `:Chunk` nodes and loaded via `load_chunks()` /
+                # `load_chunks_for_nodes()` -- never via this raw node query.
+                # Some pre-existing CogniNode records in the live graph still
+                # carry a legacy `chunks` property written directly on the
+                # node (predating that model). Leaving it in `props` here
+                # meant `graph.lazy_chunks=True` (which skips the eager
+                # `load_chunks()` call) still resident-loaded that legacy
+                # text, defeating the memory target this flag exists for.
+                # `save()` already excludes `chunks` from the write path for
+                # the same reason -- the read and write paths must stay
+                # symmetric.
+                #
+                # CR-DOG-04 PR #389 round-10 (ALWAYS-9 fix; Research Lead
+                # design note PROGRAMME/design_notes/
+                # CR-DOG-04-embedding-strip-byte-identical.md): the round-6
+                # strip of the legacy `embedding` property above broke
+                # flag-OFF byte-identical serialization on the default
+                # (`lazy_chunks=False`) path. `workflow/seed.py`'s
+                # `to_runner_graph_dict()` lifts `props["embedding"]` to a
+                # top-level key for every `from_neo4j()` graph; unlike
+                # `chunks` (re-populated by `load_chunks()`), nothing
+                # re-populates a stripped `embedding`, so live
+                # CogniNode records silently lost that property for every
+                # raw-dict consumer (semantic_auto_connect, fold-back
+                # writes). `embedding` is therefore deliberately removed from
+                # this exclusion list and left resident; the AC-3
+                # memory-footprint reduction that motivated the round-6 strip
+                # is deferred to CR-DOG-05, which must gate it behind
+                # `lazy_chunks` instead of applying it unconditionally.
+                # CR-DOG-05: `embedding` is re-excluded ONLY when the
+                # connector was built with strip_embedding=True
+                # (graph.lazy_topology); it is then restored per node by
+                # Graqle.fetch_embeddings_transient().
+                # M-4 (ALWAYS-9): the legacy `chunks` property is likewise
+                # stripped ONLY when the connector was built with
+                # strip_chunks=True (graph.lazy_chunks); flag-off keeps it,
+                # byte-identical to the pre-CR-DOG-04 behaviour.
                 for k in ("id", "label", "entity_type", "description", "type"):
                     props.pop(k, None)
+                if self._strip_chunks:
+                    props.pop("chunks", None)
+                if self._strip_embedding:
+                    props.pop("embedding", None)
                 nodes[nid] = {
                     "label": record.get("label") or nid,
                     "type": record.get("type") or "Entity",
@@ -299,6 +423,70 @@ class Neo4jConnector(BaseConnector):
             sum(len(c) for c in chunks_by_node.values()),
         )
         return chunks_by_node
+
+    def load_chunks_for_nodes(self, node_ids: list[str]) -> dict[str, list[dict]]:
+        """CR-DOG-04: load chunks for a specific subset of nodes only.
+
+        Used by Graqle.ensure_chunks_loaded() for lazy, per-activated-node
+        chunk loading when graph.lazy_chunks is enabled, instead of
+        load_chunks() pulling every node's chunk text into memory at boot.
+        Returns {node_id: [chunk_dicts]} -- same shape as load_chunks().
+        An empty node_ids list is a no-op (no driver round-trip).
+        """
+        if not node_ids:
+            return {}
+
+        driver = self._get_driver()
+        chunks_by_node: dict[str, list[dict]] = {}
+
+        with driver.session(database=self._database) as session:
+            result = session.run(
+                "MATCH (n:CogniNode)-[:HAS_CHUNK]->(c:Chunk) "
+                "WHERE n.id IN $node_ids "
+                "RETURN n.id AS node_id, c.id AS chunk_id, "
+                "c.text AS text, c.type AS type, c.index AS idx "
+                "ORDER BY n.id, c.index",
+                node_ids=list(node_ids),
+            )
+            for record in result:
+                nid = str(record["node_id"])
+                chunk = {
+                    "text": record.get("text", ""),
+                    "type": record.get("type", "text"),
+                }
+                chunks_by_node.setdefault(nid, []).append(chunk)
+
+        logger.debug(
+            "Lazily loaded chunks for %d/%d requested nodes (%d total chunks)",
+            len(chunks_by_node), len(node_ids),
+            sum(len(c) for c in chunks_by_node.values()),
+        )
+        return chunks_by_node
+
+    def load_embeddings_for_nodes(self, node_ids: list[str]) -> dict[str, Any]:
+        """CR-DOG-05: load the raw `embedding` property for specific nodes only.
+
+        Counterpart of ``strip_embedding=True`` in load(). Returns
+        ``{node_id: embedding}`` for nodes that carry the property; nodes
+        without it are omitted. An empty node_ids list is a no-op (no driver
+        round-trip). Read-only.
+        """
+        if not node_ids:
+            return {}
+
+        driver = self._get_driver()
+        embeddings: dict[str, Any] = {}
+
+        with driver.session(database=self._database) as session:
+            result = session.run(
+                "MATCH (n:CogniNode) WHERE n.id IN $node_ids "
+                "AND n.embedding IS NOT NULL "
+                "RETURN n.id AS node_id, n.embedding AS embedding",
+                node_ids=list(node_ids),
+            )
+            for record in result:
+                embeddings[str(record["node_id"])] = record["embedding"]
+        return embeddings
 
     # --- Write operations ---
 
@@ -463,19 +651,71 @@ class Neo4jConnector(BaseConnector):
             len(node_rows), len(edge_rows), rel_type_count,
         )
 
+    def _fetch_existing_chunk_hashes(self, chunk_ids: list[str]) -> dict[str, str]:
+        """Batch-fetch stored content_hash for existing :Chunk nodes (CR-GROW-02).
+
+        A chunk_id missing from the result (new chunk, or an existing chunk
+        written before this change with no content_hash property yet) is
+        simply absent from the returned dict, so it falls into "needs
+        (re-)embedding" by construction. Never raises: a read failure here
+        only means more chunks get re-embedded than strictly necessary, not
+        that any get skipped incorrectly -- the skip optimisation degrades,
+        it never corrupts data.
+        """
+        if not chunk_ids:
+            return {}
+        try:
+            driver = self._get_driver()
+            hashes: dict[str, str] = {}
+            with driver.session(database=self._database) as session:
+                result = session.run(
+                    "MATCH (c:Chunk) WHERE c.id IN $ids "
+                    "RETURN c.id AS id, c.content_hash AS hash",
+                    ids=chunk_ids,
+                )
+                for record in result:
+                    h = record.get("hash")
+                    if h:
+                        hashes[str(record["id"])] = str(h)
+            return hashes
+        except Exception as exc:  # noqa: BLE001
+            logger.info(
+                "Could not fetch existing chunk hashes (%s) -- treating all as changed",
+                exc,
+            )
+            return {}
+
     def save_chunks(
         self,
         chunks_by_node: dict[str, list[dict]],
         embed_fn: Any | None = None,
+        max_workers: int = 8,
+        max_retries: int = 3,
+        stats_out: dict[str, int] | None = None,
     ) -> int:
         """Create :Chunk nodes with :HAS_CHUNK relationships and optional embeddings.
 
         Args:
             chunks_by_node: {node_id: [{text, type, ...}, ...]}
             embed_fn: Optional callable(text) -> list[float] for generating embeddings.
+            max_workers: CR-GROW-02 -- bounded concurrency for embed_fn calls when
+                embed_fn is set (default 8 in flight). Ignored when embed_fn is None.
+            max_retries: CR-GROW-02 -- retries (with exponential backoff) for a
+                transient (throttling/ModelError-shaped) embed_fn failure before
+                that chunk is counted as failed. Ignored when embed_fn is None.
+            stats_out: CR-GROW-02 -- optional dict the caller provides to receive
+                {"unchanged", "reembedded", "failed"} chunk counts for this call
+                (unchanged = content hash matched the stored Chunk and was not
+                re-embedded; failed = exhausted retries or hit a non-transient
+                error). Untouched when embed_fn is None, since no hash
+                comparison happens on that path.
 
         Returns:
-            Total number of chunks written.
+            Total number of valid (non-empty-text) chunks in chunks_by_node --
+            unchanged from the pre-CR-GROW-02 contract (every pre-existing
+            caller of this method reads this as "how many chunks
+            chunks_by_node described", not "how many Cypher rows were written
+            this call").
         """
         driver = self._get_driver()
         total = 0
@@ -493,35 +733,19 @@ class Neo4jConnector(BaseConnector):
                     "type": chunk.get("type", "text") if isinstance(chunk, dict) else "text",
                     "index": idx,
                 }
-                if embed_fn is not None:
-                    try:
-                        row["embedding"] = embed_fn(text)
-                    except Exception as exc:
-                        logger.warning("Embedding failed for %s chunk %d: %s", nid, idx, exc)
                 chunk_rows.append(row)
                 total += 1
 
         if not chunk_rows:
             return 0
 
-        with driver.session(database=self._database) as session:
-            # Write chunks in batches of 500
-            batch_size = 500
-            for i in range(0, len(chunk_rows), batch_size):
-                batch = chunk_rows[i : i + batch_size]
-                has_embeddings = "embedding" in batch[0]
-
-                if has_embeddings:
-                    session.run(
-                        "UNWIND $rows AS row "
-                        "MATCH (n:CogniNode {id: row.node_id}) "
-                        "MERGE (c:Chunk {id: row.chunk_id}) "
-                        "SET c.text = row.text, c.type = row.type, "
-                        "    c.index = row.index, c.embedding = row.embedding "
-                        "MERGE (n)-[:HAS_CHUNK]->(c)",
-                        rows=batch,
-                    )
-                else:
+        if embed_fn is None:
+            # Unchanged pre-CR-GROW-02 path: no hash comparison, no
+            # concurrency -- every row is written as-is (no embedding).
+            with driver.session(database=self._database) as session:
+                batch_size = 500
+                for i in range(0, len(chunk_rows), batch_size):
+                    batch = chunk_rows[i : i + batch_size]
                     session.run(
                         "UNWIND $rows AS row "
                         "MATCH (n:CogniNode {id: row.node_id}) "
@@ -531,8 +755,73 @@ class Neo4jConnector(BaseConnector):
                         "MERGE (n)-[:HAS_CHUNK]->(c)",
                         rows=batch,
                     )
+            logger.info("Saved %d chunks for %d nodes to Neo4j", total, len(chunks_by_node))
+            return total
 
-        logger.info("Saved %d chunks for %d nodes to Neo4j", total, len(chunks_by_node))
+        # ── CR-GROW-02: embed_fn path -- content-hash skip + bounded concurrency ──
+        for row in chunk_rows:
+            row["content_hash"] = _chunk_content_hash(row["text"])
+
+        existing_hashes = self._fetch_existing_chunk_hashes(
+            [row["chunk_id"] for row in chunk_rows]
+        )
+
+        to_embed = [
+            row for row in chunk_rows
+            if existing_hashes.get(row["chunk_id"]) != row["content_hash"]
+        ]
+        unchanged_count = len(chunk_rows) - len(to_embed)
+
+        embedded_rows: list[dict[str, Any]] = []
+        failed_count = 0
+        if to_embed:
+            workers = max(1, min(max_workers, len(to_embed)))
+            with ThreadPoolExecutor(max_workers=workers) as pool:
+                future_to_row = {
+                    pool.submit(
+                        _embed_with_retry, embed_fn, row["text"], max_retries, 0.5, time.sleep
+                    ): row
+                    for row in to_embed
+                }
+                for future in as_completed(future_to_row):
+                    row = future_to_row[future]
+                    try:
+                        row["embedding"] = future.result()
+                        embedded_rows.append(row)
+                    except Exception as exc:  # noqa: BLE001
+                        failed_count += 1
+                        logger.warning(
+                            "Embedding failed for %s chunk %s after retries: %s",
+                            row["node_id"], row["chunk_id"], exc,
+                        )
+
+        if stats_out is not None:
+            stats_out["unchanged"] = unchanged_count
+            stats_out["reembedded"] = len(embedded_rows)
+            stats_out["failed"] = failed_count
+
+        if embedded_rows:
+            with driver.session(database=self._database) as session:
+                batch_size = 500
+                for i in range(0, len(embedded_rows), batch_size):
+                    batch = embedded_rows[i : i + batch_size]
+                    session.run(
+                        "UNWIND $rows AS row "
+                        "MATCH (n:CogniNode {id: row.node_id}) "
+                        "MERGE (c:Chunk {id: row.chunk_id}) "
+                        "SET c.text = row.text, c.type = row.type, "
+                        "    c.index = row.index, c.embedding = row.embedding, "
+                        "    c.content_hash = row.content_hash "
+                        "MERGE (n)-[:HAS_CHUNK]->(c)",
+                        rows=batch,
+                    )
+
+        logger.info(
+            "Saved %d chunks for %d nodes to Neo4j (%d unchanged skipped, "
+            "%d re-embedded, %d failed)",
+            len(embedded_rows), len(chunks_by_node), unchanged_count,
+            len(embedded_rows), failed_count,
+        )
         return total
 
     # --- Schema management ---

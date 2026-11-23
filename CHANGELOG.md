@@ -4,6 +4,38 @@ All notable changes to GraQle are documented in this file.
 
 ---
 
+## Unreleased (0.88.0 train)
+
+### Changed
+
+- **`graq grow`** (REL-088-P3, ports CR-GROW-01..03): incremental grow, chunk-hash comparison with batched embedding
+  on the Neo4j connector, and no implicit local rebuild.
+  A `graq grow` that cannot reach Neo4j, or whose Neo4j write fails, now exits non-zero and does not record
+  `.graqle/grow_last`; `graqle.json` is still written.
+- **Neo4j connector lazy loading** (REL-088-P4, ports CR-DOG-04/05), opt-in. Both settings are under `graph:` in
+  `graqle.yaml` and both default to `False`; with both off, loading is unchanged. `graph.lazy_chunks` skips loading
+  chunk text at graph load. `graph.lazy_topology` only leaves the raw `embedding` node property out of the loaded
+  graph (fetched per node on demand via `Graqle.fetch_embeddings_transient()`); nodes, edges and other properties
+  still load. Enable steps are in the README.
+- **Path confinement for multi-project serving** (CR-INFRA-02g). `graq mcp serve --transport http --projects`
+  now requires `--allowed-roots`, exactly like a single shared server. Each session binds one workspace
+  root at `initialize`, the root must lie inside the project the session is bound to, and every tool-call
+  path argument is confined to it. Non-object tool arguments are refused. `--projects` still needs the
+  Team or Enterprise edition.
+
+### Fixed
+
+- `Graqle.to_networkx()` no longer raises `TypeError` when an edge carries a stored property named `key`,
+  `u_for_edge` or `v_for_edge`; those values are kept under `prop_key`, `prop_u_for_edge` and
+  `prop_v_for_edge`. Duplicate `relationship`/`weight` properties are still dropped. (CR-DOG-03)
+
+### Added
+
+- `graq doctor` now shows the detected edition in its header (for example `community edition`) on every run,
+  not only under `--verbose`. It reports the edition only; it grants no entitlement.
+
+---
+
 ## 0.87.1 — 2026-10-24 (Decision Assurance Gate: working flag-on path)
 
 ### Fixed
