@@ -4,7 +4,7 @@ All notable changes to GraQle are documented in this file.
 
 ---
 
-## Unreleased (0.89.0 train, includes the 0.88.0 content; final 0.89.0 entry is written in a later commit)
+## 0.89.0 (release candidate, not yet published; includes the 0.88.0 content)
 
 ### Added
 
