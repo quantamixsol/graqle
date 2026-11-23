@@ -8,6 +8,8 @@ All notable changes to GraQle are documented in this file.
 
 ### Added
 
+- `graqle.ingest`: ingest-only readers for CycloneDX 1.6 (incl. ML-BOM), SPDX 3.0 AI profile (JSON-LD) and SARIF 2.1 into generic typed nodes with source file and line provenance, validated through `TypedRegistry`; malformed input raises `IngestError` (TG-78).
+
 - `examples/model_swap_continuity/`: an offline harness that checks whether the evidence behind an answer stays the same
   when the backend is swapped. It voids recordings from a silent fallback or a changed graph, compares each backend with a
   reference and with itself across repeats, and locates a continuity floor. Backends appear only as anonymous slots. The

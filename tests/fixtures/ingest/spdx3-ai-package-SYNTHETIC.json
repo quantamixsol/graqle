@@ -1,0 +1,38 @@
+{
+  "@context": "https://spdx.org/rdf/3.0.0/spdx-context.jsonld",
+  "@graph": [
+    {
+      "type": "ai_AIPackage",
+      "spdxId": "https://example.org/spdx#SYNTHETIC-AIPackage-1",
+      "creationInfo": "_:creationinfo",
+      "name": "synthetic-classifier",
+      "software_packageVersion": "0.1",
+      "software_primaryPurpose": "model",
+      "ai_autonomyType": "no",
+      "ai_domain": ["text-classification"],
+      "ai_typeOfModel": ["transformer"]
+    },
+    {
+      "type": "software_Package",
+      "spdxId": "https://example.org/spdx#SYNTHETIC-Package-1",
+      "creationInfo": "_:creationinfo",
+      "name": "synthetic-runtime",
+      "software_packageVersion": "1.0"
+    },
+    {
+      "type": "Relationship",
+      "spdxId": "https://example.org/spdx#SYNTHETIC-Rel-1",
+      "creationInfo": "_:creationinfo",
+      "relationshipType": "dependsOn",
+      "from": "https://example.org/spdx#SYNTHETIC-AIPackage-1",
+      "to": ["https://example.org/spdx#SYNTHETIC-Package-1"]
+    },
+    {
+      "type": "CreationInfo",
+      "@id": "_:creationinfo",
+      "specVersion": "3.0.0",
+      "created": "2026-11-07T00:00:00Z",
+      "createdBy": ["https://example.org/spdx#SYNTHETIC-Agent"]
+    }
+  ]
+}
