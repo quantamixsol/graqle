@@ -667,7 +667,13 @@ def test_internal_true_only_used_by_sanctioned_tooling():
     sanctioned = {"benchmark_runner.py", "run_multigov_v2.py", "run_multigov_v3.py"}
     offenders = []
     for path in _sdk_py_files():
-        if path.name in sanctioned or path.parts[-2:] == ("licensing", "reasoning_gate.py"):
+        # DAG benchmark arms (benchmarks/dag/arms.py) are benchmark tooling too; match the
+        # full path tail so an unrelated arms.py elsewhere is NOT exempted.
+        if (
+            path.name in sanctioned
+            or path.parts[-2:] == ("licensing", "reasoning_gate.py")
+            or path.parts[-3:] == ("benchmarks", "dag", "arms.py")
+        ):
             continue
         try:
             text = path.read_text(encoding="utf-8", errors="ignore")
