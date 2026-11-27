@@ -26,6 +26,8 @@ All notable changes to GraQle are documented in this file.
   against them (unregistered types, missing or wrongly typed properties and invalid edge endpoints are errors),
   and read-only query helpers (`nodes_of_type`, `find_nodes`, `edges_of_type`, `neighbors` in
   `graqle.ontology.typed_registry`). It ships no types of its own. Purely additive: existing behaviour is unchanged.
+- `graq doctor` now shows the detected edition in its header (for example `community edition`) on every run,
+  not only under `--verbose`. It reports the edition only; it grants no entitlement.
 
 ### Changed (0.88.0 content)
 
@@ -49,11 +51,18 @@ All notable changes to GraQle are documented in this file.
 - `Graqle.to_networkx()` no longer raises `TypeError` when an edge carries a stored property named `key`,
   `u_for_edge` or `v_for_edge`; those values are kept under `prop_key`, `prop_u_for_edge` and
   `prop_v_for_edge`. Duplicate `relationship`/`weight` properties are still dropped. (CR-DOG-03)
+- `graq grow` no longer records `.graqle/grow_last` when the Neo4j chunk-embedding step raises; it exits non-zero.
 
-### Added
+### Behaviour changes (compared with 0.87.1)
 
-- `graq doctor` now shows the detected edition in its header (for example `community edition`) on every run,
-  not only under `--verbose`. It reports the edition only; it grants no entitlement.
+These change default-path behaviour and are not behind a flag:
+
+- `graq grow` exits non-zero, and does not record `.graqle/grow_last`, when Neo4j is unreachable, the write fails,
+  or chunk embedding fails. `graqle.json` is still written.
+- `graq grow` no longer syncs to the cloud implicitly; pass `--cloud-sync` to sync.
+- `graq grow` no longer rebuilds the local embedding cache implicitly.
+- `graq mcp serve --transport http --projects` now requires `--allowed-roots`.
+- Files created by the relay's local write get mode `0600`; an existing file keeps its mode.
 
 ---
 

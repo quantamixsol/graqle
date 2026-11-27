@@ -43,10 +43,10 @@ def test_write_atomic_keeps_group_readable_mode(tmp_path):
 
 
 @posix_only
-def test_write_atomic_new_file_is_0664(tmp_path):
+def test_write_atomic_new_file_is_0600(tmp_path):
     f = tmp_path / "sub" / "new.txt"
     write_atomic(f, "x")
-    assert _mode(f) == 0o664
+    assert _mode(f) == 0o600
 
 
 def _literal(tmp_path, dry_run):
@@ -97,8 +97,12 @@ def test_probe_path_uses_resolved_graph_root(tmp_path):
     assert probe == Path(os.path.realpath(real)) / ".graqle" / "relay-gate-probe.txt"
 
 
-def test_probe_path_backend_graph_falls_back_to_session_root(tmp_path):
-    server = types.SimpleNamespace(_graph_file="neo4j://localhost")
+@pytest.mark.parametrize(
+    "uri",
+    ["neo4j://localhost", "bolt://localhost:7687", "neptune://host", "memgraph://host"],
+)
+def test_probe_path_backend_graph_falls_back_to_session_root(tmp_path, uri):
+    server = types.SimpleNamespace(_graph_file=uri)
     probe = _probe_path(server, tmp_path)
     assert probe.parent.parent == Path(os.path.realpath(tmp_path))
 

@@ -1403,7 +1403,7 @@ class Graqle:
         lacking a pre-existing ``chunks`` property got a T3-synthesized one
         here regardless of the flag, so a Neo4j session with
         ``lazy_chunks=True`` still resident-loaded synthesized chunk text
-        for ~96% of nodes on the SDK's own 77k-node graph at boot --
+        for nearly every node with a long description at boot --
         exactly the eager cost the flag exists to avoid.
         """
         if getattr(getattr(self.config, "graph", None), "lazy_chunks", False):

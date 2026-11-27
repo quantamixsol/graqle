@@ -139,12 +139,12 @@ is written as a signed, hash-chained provenance event; if it cannot be written t
 executed.
 
 This is a policy-scoped authorisation at evidence tier BASELINE. It is not informed by the graph
-and is not a safety verification. Evidence-fed scoring arrives in 0.88 (CR-DAG-088-1).
+and is not a safety verification.
 `python scripts/dag_wheel_e2e.py` runs these steps against the built wheel in a clean virtualenv.
 
-### Lower memory for Neo4j-backed servers (opt-in)
+### Lazy loading for Neo4j-backed servers (opt-in)
 
-Two settings in the `graph:` section of `graqle.yaml` reduce what `Graqle.from_neo4j()` keeps in memory. Both default to `false`; with both off, loading behaves as before.
+Two settings in the `graph:` section of `graqle.yaml` change what `Graqle.from_neo4j()` keeps in memory. Both default to `false`; with both off, loading behaves as before.
 
 ```yaml
 graph:

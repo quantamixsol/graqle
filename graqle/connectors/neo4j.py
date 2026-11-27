@@ -692,6 +692,7 @@ class Neo4jConnector(BaseConnector):
         max_workers: int = 8,
         max_retries: int = 3,
         stats_out: dict[str, int] | None = None,
+        sleep_fn: Callable[[float], None] | None = None,
     ) -> int:
         """Create :Chunk nodes with :HAS_CHUNK relationships and optional embeddings.
 
@@ -779,7 +780,8 @@ class Neo4jConnector(BaseConnector):
             with ThreadPoolExecutor(max_workers=workers) as pool:
                 future_to_row = {
                     pool.submit(
-                        _embed_with_retry, embed_fn, row["text"], max_retries, 0.5, time.sleep
+                        _embed_with_retry, embed_fn, row["text"], max_retries, 0.5,
+                        sleep_fn or time.sleep,
                     ): row
                     for row in to_embed
                 }

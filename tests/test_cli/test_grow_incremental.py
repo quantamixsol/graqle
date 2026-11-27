@@ -525,6 +525,32 @@ class TestNeo4jUnavailableFailsClosed:
             embed=False, config="graqle.yaml", quiet=True,
         ) is True
 
+    @pytest.mark.parametrize("raise_at", ["embed_fn", "save_chunks"])
+    def test_write_neo4j_returns_true_when_embedding_raises(self, monkeypatch, raise_at):
+        """REL-089 M-5: an embedding step that raises must not mark the grow complete."""
+        class _Conn:
+            def __init__(self, **kwargs):
+                pass
+
+            def save(self, nodes, edges):
+                return None
+
+            def save_chunks(self, chunks_by_node, embed_fn=None, stats_out=None):
+                raise RuntimeError("embed crashed")
+
+        def _boom():
+            raise RuntimeError("no embedding engine")
+
+        monkeypatch.setattr("graqle.connectors.neo4j.Neo4jConnector", _Conn)
+        if raise_at == "embed_fn":
+            monkeypatch.setattr(grow_mod, "_make_redacting_embed_fn", _boom)
+        else:
+            monkeypatch.setattr(grow_mod, "_make_redacting_embed_fn", lambda: (lambda t: [0.0]))
+        assert grow_mod._write_neo4j(
+            [{"id": "a.py", "description": "d"}], [], {"a.py"},
+            embed=True, config="graqle.yaml", quiet=True,
+        ) is True
+
     @pytest.mark.parametrize("fail_at", ["connect", "save"])
     def test_grow_neo4j_unavailable_exits_nonzero_and_skips_grow_last(
         self, monkeypatch, tmp_path, fail_at

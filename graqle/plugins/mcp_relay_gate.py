@@ -29,6 +29,7 @@ logger = logging.getLogger(__name__)
 
 _CODE_EXTS = (".py", ".ts", ".js", ".tsx", ".jsx", ".go", ".rs", ".java")
 _SCRATCH_PREFIXES = (".tmp_", "scripts/", "tests/")
+_BACKEND_URI_PREFIXES = ("neo4j://", "bolt://", "neptune://", "memgraph://")
 SNAPSHOT_MAX_BYTES = 65536
 
 
@@ -111,7 +112,7 @@ def _probe_path(server: Any, root: Path) -> Path:
     import os
 
     raw = getattr(server, "_graph_file", None)
-    if isinstance(raw, (str, Path)) and not str(raw).startswith("neo4j://"):
+    if isinstance(raw, (str, Path)) and not str(raw).startswith(_BACKEND_URI_PREFIXES):
         graph_root = Path(os.path.realpath(str(raw))).parent
     else:
         graph_root = Path(os.path.realpath(str(root)))

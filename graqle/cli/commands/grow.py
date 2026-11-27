@@ -10,10 +10,7 @@ The grow command:
   3. Merges into existing graqle.json
   4. Writes the delta (not the whole graph) to Neo4j when configured
   5. Updates metrics
-  6. Scopes work to the diff range instead of the whole graph (full-graph
-     timing against the real SDK graph is measured post-merge by the
-     control room, per the CR-GROW-01 spec's Acceptance #5 waiver,
-     EDL-006 §1 -- not asserted here as an unverified number)
+  6. Scopes work to the diff range instead of the whole graph
 
 Usage:
     graq grow                       # Interactive output
@@ -447,15 +444,11 @@ def _write_neo4j(
     fail-closed — see ``Returns`` below.
 
     Returns:
-        True if one or more chunks failed to embed after retries (CR-GROW-02
-        required change 2) — the caller (``grow_command``) must then exit
-        non-zero and skip recording ``.graqle/grow_last``, since the grow is
-        incomplete: some chunks are not queryable at their current content.
-        Also True when the Neo4j connector cannot be built or
-        ``connector.save`` fails (REL-088-REL B-1): the delta never reached
-        Neo4j, so the grow is not complete. graqle.json is still written.
-        False otherwise, including "embedding crashed outright", which
-        stays graceful per CR-GROW-01.
+        True if the grow is incomplete: one or more chunks failed to embed
+        after retries, the embedding step raised, the Neo4j connector cannot
+        be built, or ``connector.save`` fails. The caller (``grow_command``)
+        must then exit non-zero and skip recording ``.graqle/grow_last``.
+        graqle.json is still written. False otherwise.
     """
     try:
         from graqle.config.settings import GraqleConfig
@@ -526,10 +519,11 @@ def _write_neo4j(
     except Exception as exc:  # noqa: BLE001
         logger.warning(
             "Neo4j chunk embedding failed (%s: %s) — nodes/edges saved "
-            "but new chunks not embedded in Neo4j.",
+            "but new chunks not embedded in Neo4j; not marking this grow "
+            "complete.",
             type(exc).__name__, exc,
         )
-        return False
+        return True
 
 
 def _chunks_for_nodes(

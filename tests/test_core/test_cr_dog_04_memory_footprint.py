@@ -22,29 +22,14 @@ These tests pin both fixes with fakes/mocks -- no live Neo4j, no real
 Bedrock/sentence-transformers call, and no tests/ suite ever imports
 torch as a result of running them.
 
-The +702.8MB / +3.7GB (+3,723.6MB) figures above are produced by
-``scripts/cr_dog_04_measure_memory.py`` against this project's own
-``graqle.yaml``-configured Neo4j graph (77,270 nodes / 252,802 edges,
-77,078 of them carrying chunk text). The committed, reproducible run
-output for these two figures is
-``scripts/cr_dog_04_measure_memory.baseline.round4.output.txt`` --
-retained as a historical artefact, since a later fix (round-6, a
-different legacy Neo4j property unrelated to this PR's ``chunks``/
-``_auto_load_chunks()`` scope) changed the measured flag-OFF value on
-later heads; the current head's flag-OFF run is
-``scripts/cr_dog_04_measure_memory.baseline.output.txt``. The
-live round trip for the new ``load_chunks_for_nodes`` Cypher query itself
-(not the memory measurement) is covered separately by
+The figures above are produced by ``scripts/cr_dog_04_measure_memory.py``
+against a project's own ``graqle.yaml``-configured Neo4j graph. The live round
+trip for the ``load_chunks_for_nodes`` Cypher query itself (not the memory
+measurement) is covered separately by
 ``tests/test_connectors/test_cr_dog_04_lazy_chunks_live.py`` against a
 scratch Neo4j CE server.
 
-AC-3 (round-4): running the same script with ``--lazy-chunks`` now shows
-**zero** chunk text resident in memory (``nodes_with_chunks_resident_in_memory=0``,
-``total_chunk_text_chars_resident_in_memory=0`` -- down from this PR's own
-round-3 figure of 73,963 nodes / 99,379,795 chars, committed verbatim as
-``scripts/cr_dog_04_measure_memory.lazy_chunks.round3.output.txt`` -- see
-``scripts/cr_dog_04_measure_memory.lazy_chunks.output.txt`` for the current
-round-4 (0/0) result. Two root
+With ``graph.lazy_chunks`` on, no chunk text is resident after load. Two root
 causes, both fixed:
 
 1. A legacy ``chunks`` property already present directly on some
@@ -68,36 +53,11 @@ This also fixes M-1: ``ensure_chunks_loaded()`` is now called from the two
 real production call sites that read ``node.properties["chunks"]`` after
 activation -- ``Graqle.areason()`` and ``Graqle.areason_stream()``.
 
-ALWAYS-9 (flag-OFF byte-identical): the round-4 ``Neo4jConnector.load()``
-fix strips the legacy ``chunks`` property unconditionally (``load()`` has
-no ``lazy_chunks`` parameter), so it also runs on the default
-``lazy_chunks=False`` path. Re-running the baseline script (no flag) on
-this head measures the SAME ``nodes_with_chunks_resident_in_memory=77078``
-and ``total_chunk_text_chars_resident_in_memory=12648391`` as the round-3
-run -- see the NOTE appended to ``cr_dog_04_measure_memory.baseline.output.txt``.
-This is measured evidence, not an inference from reading the code, that
-``connector.load_chunks()`` already supplies every one of those 77,078
-nodes with the same chunk content on the real graph, so no node's
-resident chunk text changed for the default path.
-
-AC-3 (<=4096MB) is DEFERRED to CR-DOG-05, not met by this PR. Rounds 6-9
-stripped a legacy raw ``embedding`` node property unconditionally in
-``Neo4jConnector.load()`` to reach AC-3, but that strip broke ALWAYS-9
-(flag-OFF byte-identical serialization): ``workflow/seed.py``'s
-``to_runner_graph_dict()`` lifts ``props["embedding"]`` to a top-level key
-for every ``from_neo4j()`` graph, and unlike ``chunks`` (re-populated by
-``load_chunks()``), nothing re-populates a stripped ``embedding`` -- see the
-Research Lead design note
-``PROGRAMME/design_notes/CR-DOG-04-embedding-strip-byte-identical.md``.
-Round-10 removes that strip; the current committed artefact
-``scripts/cr_dog_04_measure_memory.lazy_chunks.output.txt`` now shows
-``stage2_after_from_neo4j: private_mb=4188.2`` and
-``ac3_target_4096mb_met=False`` on head 2b68c813 -- the residual cost is the
-64,711/77,270 still-resident legacy ``embedding`` floats, which
-``tests/test_connectors/test_neo4j_enhanced.py::TestNeo4jLoad::test_load_preserves_legacy_embedding_property_from_raw_properties``
-now pins as preserved rather than stripped. CR-DOG-05 must gate any renewed
-``embedding`` strip behind ``lazy_chunks`` instead of applying it
-unconditionally, so the default path cannot regress ALWAYS-9 again.
+Flag-off behaviour: ``Neo4jConnector.load()`` strips the legacy ``chunks``
+property only under ``lazy_chunks``; the legacy raw ``embedding`` property is
+preserved on the default path (pinned by
+``tests/test_connectors/test_neo4j_enhanced.py::TestNeo4jLoad::test_load_preserves_legacy_embedding_property_from_raw_properties``).
+Dropping ``embedding`` is opt-in via ``graph.lazy_topology``.
 """
 
 from __future__ import annotations

@@ -350,10 +350,8 @@ class TestNeo4jSave:
 
     def test_save_chunks_retries_transient_error_then_succeeds(self):
         """CR-GROW-02 AC2: a transient (throttling-shaped) error is retried
-        with backoff and eventually succeeds. The retry helper's backoff
-        sleep uses real time.sleep, so this test's wall-clock cost is the
-        sum of the first two backoff delays (0.5s + 1.0s = 1.5s) before the
-        third attempt succeeds."""
+        with backoff and eventually succeeds. The backoff sleep is injected
+        (``sleep_fn``), so the test does not wait in real time."""
         connector, driver = _make_connector()
         session = driver.session().__enter__()
         session.run.side_effect = [MagicMock(), MagicMock()]
@@ -368,11 +366,14 @@ class TestNeo4jSave:
             return [0.1] * 1024
 
         stats: dict = {}
+        delays: list[float] = []
         count = connector.save_chunks(
             chunks, embed_fn=_throttle_then_succeed, max_retries=3, stats_out=stats,
+            sleep_fn=delays.append,
         )
         assert count == 1
         assert calls["n"] == 3
+        assert delays == [0.5, 1.0]
         assert stats == {"unchanged": 0, "reembedded": 1, "failed": 0}
 
     def test_save_chunks_without_embedding(self):
