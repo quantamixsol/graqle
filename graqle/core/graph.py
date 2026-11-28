@@ -999,8 +999,7 @@ class Graqle:
         # reading node.properties["chunks"] (round-4, M-1). PR #389 round-4
         # (B-1) also fixed Neo4jConnector.load() to strip a legacy `chunks`
         # node property from `properties(n)` reads, which previously
-        # defeated the <=4GB target even with this flag on: see
-        # scripts/cr_dog_04_measure_memory.lazy_chunks.output.txt.
+        # defeated the <=4GB target even with this flag on.
         if not cfg.graph.lazy_chunks:
             try:
                 chunks_by_node = connector.load_chunks()

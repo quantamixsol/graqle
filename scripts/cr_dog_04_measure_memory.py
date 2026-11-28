@@ -161,7 +161,7 @@ def main() -> None:
     # CR-DOG-04 PR #389 round-7 (gate response): queries Neo4j directly for
     # the legacy raw `embedding` node property, independent of whether
     # Neo4jConnector.load() currently strips it from `properties(n)`
-    # (round-6, B-1). This makes the 64,711/77,270-node diagnostic figure a
+    # (round-6, B-1). This makes the diagnostic count a
     # committed, reproducible artefact of this harness instead of a
     # hand-run, uncommitted one-off script -- the property's actual count
     # on this graph is unaffected by the Python-side strip, only its

@@ -10,8 +10,6 @@ trip, not just an in-memory list comprehension over a fake session.
 CI does NOT run this: there is no Neo4j there, so it SKIPs. A skip is not a
 pass; run it locally against the scratch CE server started for builder runs
 and report pass/skip counts separately (PROTOCOL.md's scratch-Neo4j rule).
-Committed, reproducible pass/skip counts for this head:
-``tests/test_connectors/cr_dog_04_lazy_chunks_live.output.txt``.
 
 Safety: this module WIPES the database it connects to. It therefore
 * connects only to ``GRAQLE_TEST_NEO4J_CE_URI`` (default ``bolt://localhost:7690``),

@@ -1,8 +1,7 @@
 """REL-088-REL B-3: flag-off output equals the true public 0.87.1 output.
 
-The digest below was produced by running ``scripts/rel_088_flag_off_golden.py``
-unchanged against the 0.87.1 tree (commit 623c693) and printed by that script;
-the same script on the release/0.88.0 tree printed the identical digest.
+The digest below is the sha256 printed by ``scripts/rel_088_flag_off_golden.py``;
+re-run that script on a 0.87.1 checkout to reproduce it.
 """
 
 from __future__ import annotations
