@@ -990,12 +990,8 @@ class Graqle:
         # semantic activation, CypherActivation queries the vector index
         # directly and never reads node.properties["chunks"], so loading
         # every node's chunk text into Python memory at boot is pure
-        # overhead (measured +3,723.6MB private bytes on the 77k-node SDK
-        # graph; committed, reproducible run output:
-        # scripts/cr_dog_04_measure_memory.baseline.round4.output.txt,
-        # produced by scripts/cr_dog_04_measure_memory.py -- retained as a
-        # historical artefact; the current head's flag-OFF run is
-        # scripts/cr_dog_04_measure_memory.baseline.output.txt). Callers
+        # overhead (scripts/cr_dog_04_measure_memory.py measures it on a
+        # project's own graph). Callers
         # that need chunk text
         # in-process with lazy_chunks enabled call
         # graph.ensure_chunks_loaded(node_ids) themselves -- areason() and

@@ -466,12 +466,13 @@ class TestChunkEmbedFailCloses:
         data = json.loads((tmp_path / "graqle.json").read_text(encoding="utf-8"))
         assert "new.py" in {n["id"] for n in data["nodes"]}
 
-    def test_write_neo4j_failure_other_than_chunk_embed_still_records_grow_last(
+    def test_write_neo4j_success_records_grow_last(
         self, monkeypatch, tmp_path
     ):
-        """Only a per-chunk embedding failure (True return) fails closed --
-        the pre-existing graceful-but-loud paths (Neo4j unreachable, etc.,
-        False return) must keep recording grow_last (CR-GROW-01 behaviour)."""
+        """A successful Neo4j write (False return: no failure) records
+        grow_last. Failure paths (Neo4j unreachable, save error, chunk
+        embed failure) return True and fail closed; see
+        TestNeo4jUnavailableFailsClosed."""
         monkeypatch.chdir(tmp_path)
         _seed_graph_json(tmp_path)
         monkeypatch.setattr(grow_mod, "_get_changed_files",

@@ -63,6 +63,13 @@ These change default-path behaviour and are not behind a flag:
 - `graq grow` no longer rebuilds the local embedding cache implicitly.
 - `graq mcp serve --transport http --projects` now requires `--allowed-roots`.
 - Files created by the relay's local write get mode `0600`; an existing file keeps its mode.
+- `graq grow` gains `--since`, `--ref`, `--no-local-embed` and `--cloud-sync` (the last is the opt-in above).
+- `semantic_auto_connect(method="auto")` now uses only the Bedrock engine when `embeddings.backend` is `bedrock`,
+  instead of falling back to the local engine; on a Bedrock failure it uses keyword matching.
+- Literal-strategy edit responses gain a `writes` field listing the files written.
+- `graq_review` uses attached `local_files` content when provided.
+- `ChunkScorer.update_cache_incremental` no longer rebuilds the whole cache on its own when it is stale.
+- With `graph.lazy_chunks` on, the description-synthesised chunks are not built at graph load.
 
 ---
 

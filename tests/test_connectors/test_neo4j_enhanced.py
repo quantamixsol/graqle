@@ -124,8 +124,8 @@ class TestNeo4jLoad:
         ``to_runner_graph_dict()`` lifts ``props["embedding"]`` to a
         top-level key for every ``from_neo4j()`` graph, and unlike
         ``chunks`` (re-populated by ``load_chunks()``), nothing re-populates
-        a stripped ``embedding``. 64,711/77,270 live CogniNode records on
-        the SDK's own graph carry this property, so it must survive into
+        a stripped ``embedding``. Live CogniNode records commonly carry
+        this property, so it must survive into
         ``node["properties"]`` unchanged. The AC-3 memory-footprint
         reduction the round-6 strip chased is deferred to CR-DOG-05, gated
         behind ``lazy_chunks`` instead of applied unconditionally here.

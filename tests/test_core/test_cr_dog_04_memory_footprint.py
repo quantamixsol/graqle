@@ -7,16 +7,15 @@ Two independent, measured root causes of the dogfood RAM growth
    "auto" fallback chain regardless of ``embeddings.backend`` — a
    transient Bedrock failure silently dropped to the local
    sentence-transformers tier, permanently pulling torch into a
-   long-lived MCP server process. Measured one-shot cost: +702.8MB
-   private bytes (torch + sentence-transformers resident forever after).
+   long-lived MCP server process (torch + sentence-transformers stay
+   resident afterwards).
 2. ``Graqle.from_neo4j()`` eagerly called ``connector.load_chunks()`` for
    *every* node at boot, regardless of whether anything in the live
    query path reads ``node.properties["chunks"]``. For a Neo4j-backed
    graph using chunk-level semantic activation, CypherActivation queries
    the Neo4j vector index directly and never reads that property.
-   Measured one-shot cost on the 77,270-node / 252,802-edge SDK graph:
-   +3,723.6MB private bytes for 77,078 nodes carrying 12,648,391 chars
-   of chunk text that the live reasoning path never touches.
+   On a large graph this is chunk text that the live reasoning path
+   never touches.
 
 These tests pin both fixes with fakes/mocks -- no live Neo4j, no real
 Bedrock/sentence-transformers call, and no tests/ suite ever imports
@@ -43,8 +42,8 @@ causes, both fixed:
 2. ``Graqle.__init__`` unconditionally called ``_auto_load_chunks()``,
    whose T3 tier synthesizes a chunk from any node's description (>30
    chars) lacking a ``chunks`` property -- regardless of ``lazy_chunks``.
-   On this graph nearly every node has a long description, so T3 alone
-   resident-loaded synthesized chunk text for ~96% of nodes even with the
+   On graphs where most nodes have a long description, T3 alone
+   resident-loaded synthesized chunk text for most nodes even with the
    flag on. Fixed by making ``_auto_load_chunks()`` a no-op when
    ``graph.lazy_chunks`` is True -- see
    ``test_flag_on_skips_description_synthesized_chunks_too`` below.
@@ -242,9 +241,9 @@ class TestFromNeo4jLazyChunksFlag:
         unconditionally calls _auto_load_chunks(), whose T3 tier
         synthesizes a chunk from any node's description (>30 chars) that
         has no pre-existing ``chunks`` property -- regardless of
-        lazy_chunks. On the SDK's own graph, nearly every node has a long,
-        human-written description, so this synthesis alone resident-loaded
-        chunk text for ~96% of nodes even with lazy_chunks=True, defeating
+        lazy_chunks. Where most nodes have a long, human-written
+        description, this synthesis alone resident-loaded chunk text for
+        most nodes even with lazy_chunks=True, defeating
         the flag. A node with a long description must get NO chunks at
         all when lazy_chunks=True.
         """

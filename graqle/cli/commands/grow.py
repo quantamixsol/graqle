@@ -594,8 +594,8 @@ def _record_grow_last(root: Path, ref: str) -> None:
         )
         if result.returncode == 0 and result.stdout.strip():
             sha = result.stdout.strip()
-    except Exception:
-        pass
+    except Exception as exc:  # noqa: BLE001
+        logger.info("git rev-parse %s failed (%s); recording the ref as given", ref, exc)
     try:
         grow_dir = root / ".graqle"
         grow_dir.mkdir(parents=True, exist_ok=True)
