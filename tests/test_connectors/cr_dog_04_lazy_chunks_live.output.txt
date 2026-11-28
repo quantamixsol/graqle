@@ -1,8 +1,0 @@
-Command (scratch Neo4j CE, never the shared DBMS on 7687 -- ALWAYS-3/ALWAYS-6):
-NEO4J_URI=bolt://localhost:7690 NEO4J_PASSWORD=scratch2026 GRAQLE_TEST_NEO4J_CE_URI=bolt://localhost:7690 \
-  python -m pytest tests/test_connectors/test_cr_dog_04_lazy_chunks_live.py -q
-
-...                                                                      [100%]
-3 passed in 10.02s
-
-instance: scratch-ce-7690
