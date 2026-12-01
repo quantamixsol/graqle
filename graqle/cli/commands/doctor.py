@@ -47,6 +47,19 @@ INFO = "info"
 CheckResult = tuple[str, str, str]  # (status, label, detail)
 
 
+def _check_edition() -> CheckResult:
+    """Report the detected edition (CR-COMM-02) — Community vs. hosted/commercial.
+
+    Reports only; grants no entitlement. graqle.edition.detect_edition is the
+    single source of truth. Never raises (detect_edition fails closed
+    to COMMUNITY on any error).
+    """
+    from graqle.edition import detect_edition
+
+    edition = detect_edition()
+    return (PASS, "Edition", edition.value)
+
+
 def _check_caps() -> CheckResult:
     """Report cap enforcement state (CR-LIC-01): state only, never limit values.
 
@@ -1030,8 +1043,10 @@ def doctor_command(
     """
     from graqle.__version__ import __version__
 
+    _, _, edition_detail = _check_edition()
+
     console.print(Panel.fit(
-        f"[bold cyan]GraQle Doctor[/bold cyan] v{__version__}\n"
+        f"[bold cyan]GraQle Doctor[/bold cyan] v{__version__} ({edition_detail} edition)\n"
         f"Checking your installation...",
         border_style="cyan",
     ))

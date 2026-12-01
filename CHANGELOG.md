@@ -4,7 +4,7 @@ All notable changes to GraQle are documented in this file.
 
 ---
 
-## Unreleased
+## 0.89.0 (release candidate, not yet published; includes the 0.88.0 content)
 
 ### Added
 
@@ -26,6 +26,50 @@ All notable changes to GraQle are documented in this file.
   against them (unregistered types, missing or wrongly typed properties and invalid edge endpoints are errors),
   and read-only query helpers (`nodes_of_type`, `find_nodes`, `edges_of_type`, `neighbors` in
   `graqle.ontology.typed_registry`). It ships no types of its own. Purely additive: existing behaviour is unchanged.
+- `graq doctor` now shows the detected edition in its header (for example `community edition`) on every run,
+  not only under `--verbose`. It reports the edition only; it grants no entitlement.
+
+### Changed (0.88.0 content)
+
+- **`graq grow`** (REL-088-P3, ports CR-GROW-01..03): incremental grow, chunk-hash comparison with batched embedding
+  on the Neo4j connector, and no implicit local rebuild.
+  A `graq grow` that cannot reach Neo4j, or whose Neo4j write fails, now exits non-zero and does not record
+  `.graqle/grow_last`; `graqle.json` is still written.
+- **Neo4j connector lazy loading** (REL-088-P4, ports CR-DOG-04/05), opt-in. Both settings are under `graph:` in
+  `graqle.yaml` and both default to `False`; with both off, loading is unchanged. `graph.lazy_chunks` skips loading
+  chunk text at graph load. `graph.lazy_topology` only leaves the raw `embedding` node property out of the loaded
+  graph (fetched per node on demand via `Graqle.fetch_embeddings_transient()`); nodes, edges and other properties
+  still load. Enable steps are in the README.
+- **Path confinement for multi-project serving** (CR-INFRA-02g). `graq mcp serve --transport http --projects`
+  now requires `--allowed-roots`, exactly like a single shared server. Each session binds one workspace
+  root at `initialize`, the root must lie inside the project the session is bound to, and every tool-call
+  path argument is confined to it. Non-object tool arguments are refused. `--projects` still needs the
+  Team or Enterprise edition.
+
+### Fixed
+
+- `Graqle.to_networkx()` no longer raises `TypeError` when an edge carries a stored property named `key`,
+  `u_for_edge` or `v_for_edge`; those values are kept under `prop_key`, `prop_u_for_edge` and
+  `prop_v_for_edge`. Duplicate `relationship`/`weight` properties are still dropped. (CR-DOG-03)
+- `graq grow` no longer records `.graqle/grow_last` when the Neo4j chunk-embedding step raises; it exits non-zero.
+
+### Behaviour changes (compared with 0.87.1)
+
+These change default-path behaviour and are not behind a flag:
+
+- `graq grow` exits non-zero, and does not record `.graqle/grow_last`, when Neo4j is unreachable, the write fails,
+  or chunk embedding fails. `graqle.json` is still written.
+- `graq grow` no longer syncs to the cloud implicitly; pass `--cloud-sync` to sync.
+- `graq grow` no longer rebuilds the local embedding cache implicitly.
+- `graq mcp serve --transport http --projects` now requires `--allowed-roots`.
+- Files created by the relay's local write get mode `0600`; an existing file keeps its mode.
+- `graq grow` gains `--since`, `--ref`, `--no-local-embed` and `--cloud-sync` (the last is the opt-in above).
+- `semantic_auto_connect(method="auto")` now uses only the Bedrock engine when `embeddings.backend` is `bedrock`,
+  instead of falling back to the local engine; on a Bedrock failure it uses keyword matching.
+- Literal-strategy edit responses gain a `writes` field listing the files written.
+- `graq_review` uses attached `local_files` content when provided.
+- `ChunkScorer.update_cache_incremental` no longer rebuilds the whole cache on its own when it is stale.
+- With `graph.lazy_chunks` on, the description-synthesised chunks are not built at graph load.
 
 ---
 

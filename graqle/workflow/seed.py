@@ -282,9 +282,17 @@ def to_runner_graph_dict(graph: Any) -> dict:
     where a raw-dict consumer reads them; leaving them nested makes document
     chunks invisible to context activation.
     """
+    # CR-DOG-05: with graph.lazy_topology the embeddings are not resident;
+    # merge them into the OUTPUT only (never the resident graph) so raw-dict
+    # consumers see the same payload as flag-off and the saving stays durable.
+    fetch = getattr(graph, "fetch_embeddings_transient", None)
+    restored = fetch(list(graph.nodes)) if callable(fetch) else {}
+
     nodes_out: list[dict] = []
     for node in graph.nodes.values():
         props = dict(getattr(node, "properties", {}) or {})
+        if node.id in restored:
+            props["embedding"] = restored[node.id]
         node_dict: dict[str, Any] = {
             "id": node.id,
             "label": getattr(node, "label", node.id),

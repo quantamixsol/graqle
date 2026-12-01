@@ -947,6 +947,8 @@ class Graqle:
             database=database,
             vector_index_name=cfg.graph.vector_index_name,
             embedding_dimension=cfg.graph.embedding_dimension,
+            strip_embedding=cfg.graph.lazy_topology,
+            strip_chunks=cfg.graph.lazy_chunks,
         )
 
         # Load graph structure
@@ -982,14 +984,30 @@ class Graqle:
             nodes[src].outgoing_edges.append(eid)
             nodes[tgt].incoming_edges.append(eid)
 
-        # Load chunks and attach to node properties
-        try:
-            chunks_by_node = connector.load_chunks()
-            for nid, chunks in chunks_by_node.items():
-                if nid in nodes:
-                    nodes[nid].properties["chunks"] = chunks
-        except Exception as exc:
-            logger.warning("Failed to load chunks from Neo4j: %s", exc)
+        # Load chunks and attach to node properties.
+        # CR-DOG-04: graph.lazy_chunks (default False) skips this eager,
+        # all-node load -- for Neo4j-backed sessions using chunk-level
+        # semantic activation, CypherActivation queries the vector index
+        # directly and never reads node.properties["chunks"], so loading
+        # every node's chunk text into Python memory at boot is pure
+        # overhead (scripts/cr_dog_04_measure_memory.py measures it on a
+        # project's own graph). Callers
+        # that need chunk text
+        # in-process with lazy_chunks enabled call
+        # graph.ensure_chunks_loaded(node_ids) themselves -- areason() and
+        # areason_stream() do this for their activated node set before
+        # reading node.properties["chunks"] (round-4, M-1). PR #389 round-4
+        # (B-1) also fixed Neo4jConnector.load() to strip a legacy `chunks`
+        # node property from `properties(n)` reads, which previously
+        # defeated the <=4GB target even with this flag on.
+        if not cfg.graph.lazy_chunks:
+            try:
+                chunks_by_node = connector.load_chunks()
+                for nid, chunks in chunks_by_node.items():
+                    if nid in nodes:
+                        nodes[nid].properties["chunks"] = chunks
+            except Exception as exc:
+                logger.warning("Failed to load chunks from Neo4j: %s", exc)
 
         graph = cls(nodes=nodes, edges=edges, config=cfg)
         graph._neo4j_connector = connector
@@ -1370,7 +1388,22 @@ class Graqle:
         nodes represent concepts, decisions, or entities rather than code
         files.  Without T3, these nodes pass validation but produce hollow
         reasoning because agents have no evidence chunks.
+
+        CR-DOG-04 PR #389 round-4 (B-1 continuation): skipped entirely when
+        ``graph.lazy_chunks`` is True. That flag's only documented caller is
+        a long-lived Neo4j-backed server deferring ALL chunk text to
+        ``ensure_chunks_loaded()`` (see ``GraphConfig.lazy_chunks`` docstring
+        -- every other caller, e.g. ``graq rebuild``/``graq grow``/local
+        JSON graphs, leaves it False). Without this guard, every node
+        lacking a pre-existing ``chunks`` property got a T3-synthesized one
+        here regardless of the flag, so a Neo4j session with
+        ``lazy_chunks=True`` still resident-loaded synthesized chunk text
+        for nearly every node with a long description at boot --
+        exactly the eager cost the flag exists to avoid.
         """
+        if getattr(getattr(self.config, "graph", None), "lazy_chunks", False):
+            return
+
         from pathlib import Path as _P
 
         file_loaded = 0
@@ -1954,6 +1987,14 @@ class Graqle:
         # Filter stale node IDs from embedding cache (Bug: dangling cache refs)
         node_ids = [nid for nid in node_ids if nid in self.nodes]
 
+        # CR-DOG-04 PR #389 round-4 (M-1): the redaction loop immediately
+        # below reads node.properties["chunks"] for every activated node.
+        # With graph.lazy_chunks=True that property is never populated at
+        # boot, so without this call every reasoning query would silently
+        # redact/reason over empty chunk text forever. No-op when
+        # lazy_chunks is False or there is no live Neo4j connector.
+        self.ensure_chunks_loaded(node_ids)
+
         # 1.5 SECURITY GATE (G1): Redact via node snapshots.
         # B1 fix: fail-CLOSED — security gate MUST load or operation blocks.
         # B2 fix: deep-copy nodes — never mutate originals across await.
@@ -2130,6 +2171,11 @@ class Graqle:
 
         # Filter stale node IDs from embedding cache (Bug: dangling cache refs)
         node_ids = [nid for nid in node_ids if nid in self.nodes]
+
+        # CR-DOG-04 PR #389 round-4 (M-1): same lazy-chunks wiring as
+        # areason() -- the redaction loop below reads
+        # node.properties["chunks"] for every activated node.
+        self.ensure_chunks_loaded(node_ids)
 
         # SECURITY GATE (G1): Redact before streaming (B1+B2 fix)
         _original_nodes_stream: dict[str, Any] = {}
@@ -2714,11 +2760,24 @@ class Graqle:
             threshold: Cosine similarity threshold for creating edges (0.0-1.0).
             max_edges: Maximum number of auto-edges to create.
             method: "auto" (fallback chain), "bedrock", "transformers", or "keyword".
+                "auto" is narrowed to "bedrock" when ``embeddings.backend`` is
+                explicitly configured as "bedrock" (CR-DOG-04): a transient
+                Bedrock failure must not silently drop to the local
+                sentence-transformers tier and permanently pull torch into a
+                long-lived MCP server process just because no caller passed
+                an explicit method.
 
         Returns:
             Number of edges added.
         """
         import numpy as np
+
+        if method == "auto":
+            configured_backend = getattr(
+                getattr(self.config, "embeddings", None), "backend", "local"
+            )
+            if configured_backend == "bedrock":
+                method = "bedrock"
 
         engine = self._get_embedding_engine(method)
 
@@ -2835,6 +2894,82 @@ class Graqle:
         # Tier 3: keyword fallback (return None signals keyword mode)
         logger.info("Semantic auto-connect: falling back to keyword overlap")
         return None
+
+    def ensure_chunks_loaded(self, node_ids: list[str]) -> int:
+        """CR-DOG-04: lazily fetch chunk text for specific nodes.
+
+        No-op when ``graph.lazy_chunks`` is False (the default): chunks were
+        already populated eagerly by from_neo4j(), so there is nothing to
+        fetch. No-op when this graph has no live Neo4j connector (e.g. a
+        JSON-backed graph, or lazy_chunks was never enabled for this load).
+        Already-loaded nodes (``properties["chunks"]`` already set) are
+        skipped so repeat calls for the same activated set are cheap.
+
+        Args:
+            node_ids: Node IDs that need their chunk text populated (e.g.
+                      the nodes an activation/ranking step just selected).
+
+        Returns:
+            Number of nodes whose chunks were freshly fetched and attached.
+        """
+        if not node_ids:
+            return 0
+        if not getattr(getattr(self.config, "graph", None), "lazy_chunks", False):
+            return 0
+        connector = getattr(self, "_neo4j_connector", None)
+        if connector is None:
+            return 0
+
+        missing = [
+            nid for nid in node_ids
+            if nid in self.nodes and not self.nodes[nid].properties.get("chunks")
+        ]
+        if not missing:
+            return 0
+
+        try:
+            chunks_by_node = connector.load_chunks_for_nodes(missing)
+        except Exception as exc:
+            # Mirrors the eager load_chunks() failure handling in from_neo4j():
+            # a connector hiccup degrades to "no chunk text yet", not a crash.
+            logger.warning("Failed to lazily load chunks from Neo4j: %s", exc)
+            return 0
+
+        for nid, chunks in chunks_by_node.items():
+            if nid in self.nodes:
+                self.nodes[nid].properties["chunks"] = chunks
+        return len(chunks_by_node)
+
+    def fetch_embeddings_transient(self, node_ids: list[str]) -> dict[str, Any]:
+        """CR-DOG-05: fetch the raw ``embedding`` property for nodes, transiently.
+
+        The result is returned to the caller and is NEVER written onto the
+        resident graph, so the memory saved by ``graph.lazy_topology`` stays
+        saved; the caller merges it into its own output and drops it.
+
+        Returns ``{}`` when ``graph.lazy_topology`` is False (the default) or
+        there is no live Neo4j connector: the property was never stripped.
+        Nodes that still carry a resident embedding are not fetched. Unlike
+        chunk loading, a connector failure RAISES: silently serving a node
+        without its embedding would change downstream results.
+        """
+        if not node_ids:
+            return {}
+        if not getattr(getattr(self.config, "graph", None), "lazy_topology", False):
+            return {}
+        connector = getattr(self, "_neo4j_connector", None)
+        if connector is None:
+            return {}
+
+        missing = [
+            nid for nid in node_ids
+            if nid in self.nodes and self.nodes[nid].properties.get("embedding") is None
+        ]
+        if not missing:
+            return {}
+
+        embeddings = connector.load_embeddings_for_nodes(missing)
+        return {nid: emb for nid, emb in embeddings.items() if nid in self.nodes}
 
     def _get_or_compute_embeddings(
         self,
@@ -3002,12 +3137,24 @@ class Graqle:
         for nid, node in self.nodes.items():
             G.add_node(nid, label=node.label, type=node.entity_type,
                        description=node.description, **node.properties)
+        # networkx's MultiDiGraph.add_edge() reserves 'u_for_edge', 'v_for_edge'
+        # and 'key' as positional/keyword parameters; we also pass 'relationship'
+        # and 'weight' explicitly. A scanned/loaded edge property using any of
+        # these names collides ("got multiple values for keyword argument").
+        # 'relationship'/'weight' duplicates are dropped (same value, no data
+        # loss); 'key'/'u_for_edge'/'v_for_edge' are renamed under a
+        # non-colliding 'prop_*' name so the stored value is preserved.
+        _EDGE_RESERVED_DROP = ("relationship", "weight")
+        _EDGE_RESERVED_RENAME = ("key", "u_for_edge", "v_for_edge")
         for eid, edge in self.edges.items():
-            # Filter out keys already passed as named args to avoid
-            # "got multiple values for keyword argument" when properties
-            # contain 'relationship' or 'weight' (e.g. loaded from Neo4j).
-            props = {k: v for k, v in edge.properties.items()
-                     if k not in ("relationship", "weight")}
+            props = {}
+            for k, v in edge.properties.items():
+                if k in _EDGE_RESERVED_DROP:
+                    continue
+                if k in _EDGE_RESERVED_RENAME:
+                    props["prop_" + k] = v
+                else:
+                    props[k] = v
             G.add_edge(edge.source_id, edge.target_id, key=eid,
                        relationship=edge.relationship, weight=edge.weight,
                        **props)
