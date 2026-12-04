@@ -12,6 +12,10 @@ All notable changes to GraQle are documented in this file.
   deferral, deciding-set explanation, relevance-checked claim verification and a bridge onto the five gate verdicts). The
   layer is present and OFF: `DagSettings.decision_layer` defaults to `"off"`, nothing imports the package while it is off,
   and the `config_version` fingerprint is unchanged when it is off. No default is flipped in this release.
+- To turn the layer on, set `GRAQLE_DAG_DECISION_LAYER=graph` (together with `GRAQLE_DAG_ENABLED`); the gate then
+  consults the layer and maps its outcome onto the existing verdicts. A user who upgrades and does nothing sees no change.
+- Limits: the layer is not yet wired into the default gate provider, so switching it on also needs a layer callable
+  supplied in the gate components. Making it default ON is planned for 0.91 (DAG-WIRE-01).
 
 ---
 

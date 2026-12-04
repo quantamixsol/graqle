@@ -138,6 +138,11 @@ hard gate fails, REJECT. MEDIUM and above routing requires explicit configuratio
 is written as a signed, hash-chained provenance event; if it cannot be written the call is not
 executed.
 
+**Graph decision layer (included, OFF by default in 0.90).** `graqle.assurance.decision_layer` adds typed rules, a
+deterministic solver and an explanation of which rules decided. It is off unless `GRAQLE_DAG_DECISION_LAYER=graph` is
+set; with it off, behaviour is the same as 0.89.0. It is not yet wired into the default provider, so turning it on needs
+a layer callable in the gate components. Default ON is planned for 0.91 (DAG-WIRE-01).
+
 This is a policy-scoped authorisation at evidence tier BASELINE. It is not informed by the graph
 and is not a safety verification.
 `python scripts/dag_wheel_e2e.py` runs these steps against the built wheel in a clean virtualenv.
