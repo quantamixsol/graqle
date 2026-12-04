@@ -45,6 +45,9 @@ DUPLICATE_ID = "DUPLICATE_ID"
 UNKNOWN_OPERATOR = "UNKNOWN_OPERATOR"
 BAD_RULE = "BAD_RULE"
 
+# Structural cap on delegation chain length, well under the interpreter recursion limit.
+_MAX_DELEGATION_DEPTH = 200
+
 
 class SchemaError(ValueError):
     """A schema object was constructed with structurally invalid content."""
@@ -205,6 +208,11 @@ def validate_records(records: list[TypedRecord] | tuple[TypedRecord, ...],
         if rid in state:
             return state[rid]
         if rid in rejected:
+            return False
+        if len(visiting) >= _MAX_DELEGATION_DEPTH:
+            # Fail closed: an over-long chain is rejected, never a RecursionError.
+            rejected[rid] = Violation(BROKEN_DELEGATION, rid, "delegation chain too deep")
+            state[rid] = False
             return False
         r = by_id[rid]
         parent = r.authority.delegated_from if r.authority else None

@@ -93,6 +93,15 @@ def test_delegation_cycle_rejected():
     assert set(_codes(res)) == {"g1", "g2"} and not res.accepted
 
 
+def test_overlong_delegation_chain_rejected_not_recursion_error():
+    n = 5000
+    chain = [_grant(f"g{i}", parent=f"g{i - 1}" if i else None) for i in range(n)]
+    res = validate_records(list(reversed(chain)), _Onto())  # tip first forces deep recursion
+    codes = _codes(res)
+    assert codes[f"g{n - 1}"] == "BROKEN_DELEGATION"
+    assert "g0" not in codes and any(r.record_id == "g0" for r in res.accepted)
+
+
 def test_unknown_kind_and_missing_field_explicit():
     recs = [TypedRecord("u", "nope", {}, _span()), TypedRecord("m", "thing", {}, _span())]
     assert _codes(validate_records(recs, _Onto())) == {"u": "UNKNOWN_KIND", "m": "MISSING_FIELD"}
