@@ -443,6 +443,13 @@ _SEED: tuple[ReasonCode, ...] = (
         "Human oversight review is required before this action proceeds.",
         "0.86.0",
     ),
+    ReasonCode(
+        "DAG-TR-017-DECISION_LAYER_DENY",
+        Severity.CRITICAL,
+        "GATE",
+        "The graph decision layer denies this action; change the action or the case facts.",
+        "0.86.0",
+    ),
     # Provenance (CR-018)
     ReasonCode(
         "DAG-PV-CHAIN_BREAK",

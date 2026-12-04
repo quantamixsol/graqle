@@ -4,6 +4,17 @@ All notable changes to GraQle are documented in this file.
 
 ---
 
+## 0.90.0 (release candidate, not yet published; includes the 0.89.0 content)
+
+### Added
+
+- `graqle.assurance.decision_layer`: a graph decision layer (typed rule schema, deterministic solver, outcome-sensitive
+  deferral, deciding-set explanation, relevance-checked claim verification and a bridge onto the five gate verdicts). The
+  layer is present and OFF: `DagSettings.decision_layer` defaults to `"off"`, nothing imports the package while it is off,
+  and the `config_version` fingerprint is unchanged when it is off. No default is flipped in this release.
+
+---
+
 ## 0.89.0 (release candidate, not yet published; includes the 0.88.0 content)
 
 ### Added
