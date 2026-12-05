@@ -140,7 +140,24 @@ class QuestionResult:
     cross_reference_score: float = 0.0
     constrained_f1: float = 0.0
 
+    # DAG-2026 CR-019 PR-019a (additive): ranked activated node ids for
+    # gold-node scoring, the reasoning mode (non-"full" runs are degraded and
+    # excluded from headline tables), and retrieval scores. Kept OUT of
+    # ``to_dict`` so legacy result files stay byte-identical (AC-1); use
+    # ``to_dag_dict`` for the extended record.
+    active_node_ids: list[str] = field(default_factory=list)
+    reasoning_mode: str = ""
+    retrieval: dict[str, Any] = field(default_factory=dict)
+
+    _DAG_FIELDS = ("active_node_ids", "reasoning_mode", "retrieval")
+
     def to_dict(self) -> dict[str, Any]:
+        d = asdict(self)
+        for key in self._DAG_FIELDS:
+            d.pop(key, None)
+        return d
+
+    def to_dag_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
@@ -584,6 +601,8 @@ class BenchmarkRunner:
             constraint_propagations=gov_stats.get("constraint_propagations", 0),
             observer_redirects=gov_stats.get("observer_redirects", 0),
             ontology_route_filtered=gov_stats.get("ontology_route_filtered", 0),
+            active_node_ids=list(result.active_nodes),
+            reasoning_mode=result.reasoning_mode,
         )
 
 

@@ -1,0 +1,33 @@
+{
+  "activated_node_ids": [
+    "x1",
+    "x2",
+    "x3"
+  ],
+  "answer": "The regulation mentions many things about systems.",
+  "backend": {
+    "backend_status": "ok",
+    "id": "synthetic:slot-d",
+    "is_fallback": false,
+    "responded_by": "synthetic:slot-d"
+  },
+  "evidence_pointers": [
+    "x1",
+    "x2"
+  ],
+  "gate_outcome": null,
+  "lesson_ids": [],
+  "question_id": "q1",
+  "reasoning_mode": "full",
+  "repeat": 0,
+  "schema": "cr020-recording-1",
+  "snapshot": {
+    "chunk_count": 410,
+    "edge_count": 340,
+    "embedding_coverage": 1.0,
+    "node_count": 120,
+    "snapshot_id": "synthetic-snapshot-1",
+    "vector_index_state": "ONLINE"
+  },
+  "synthetic": true
+}

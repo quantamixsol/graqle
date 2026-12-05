@@ -1,9 +1,11 @@
-"""Tests for ChunkScorer.update_cache_incremental — v0.63.0 BLOCKER-1 fix.
+"""Tests for ChunkScorer.update_cache_incremental — v0.63.0 BLOCKER-1 fix,
+CR-GROW-03 no-implicit-full-rebuild.
 
-The full build_cache re-embeds the entire graph (64K+ nodes); per-commit grow
+The full build_cache re-embeds the entire graph; per-commit grow
 must embed ONLY the changed nodes. These tests pin that behaviour, the npz
-boolean-mask drop, edge cases (first grow, deleted node, empty delta),
-drift self-heal, atomic write, and R-SEC-1 redaction.
+boolean-mask drop, edge cases (first grow, deleted node, empty delta), the
+CR-GROW-03 guarantee that a missing/corrupt/drifted cache never triggers an
+implicit full rebuild, atomic write, and R-SEC-1 redaction.
 
 V-CR-V063-WRITE-NATIVE-001: new test file in graqle-sdk/ — graq_write/generate
 hit the S-010 "path escapes project root" gate; native Write fallback per
@@ -79,16 +81,40 @@ def _read_npz(path):
 
 
 class TestIncrementalEmbed:
-    def test_EG16a_first_grow_no_cache_builds_full(self, in_tmp):
-        """No .npz yet → defers to full build_cache; rebuilt_full=1."""
+    def test_EG16a_first_grow_no_cache_embeds_delta_only(self, in_tmp):
+        """CR-GROW-03: no .npz yet → embeds ONLY the changed nodes, never an
+        implicit full build_cache; rebuilt_full=0."""
         g = _make_graph({
             "a.py": _make_node("a.py", "a", "PythonModule", "module a",
                                chunks=[{"type": "function", "text": "def foo(): return 1  # foo body"}]),
         })
         s = _scorer()
         stats = s.update_cache_incremental(g, {"a.py"})
-        assert stats["rebuilt_full"] == 1
+        assert stats["rebuilt_full"] == 0
+        assert stats["reembedded_nodes"] == 1
         assert (in_tmp / ".graqle" / "chunk_embeddings.npz").exists()
+
+    def test_CR_GROW_03_missing_cache_embeds_only_changed_nodes(self, in_tmp):
+        """CR-GROW-03 Acceptance #2: missing cache + 3 changed nodes -> embeds
+        3 nodes, no full rebuild (mock engine call count)."""
+        g = _make_graph({
+            f"n{i}.py": _make_node(
+                f"n{i}.py", f"n{i}", "PythonModule", f"module {i}",
+                chunks=[{"type": "function", "text": f"def fn{i}(): return {i}  # body {i}"}],
+            )
+            for i in range(10)  # 10-node graph; only 3 are "changed"
+        })
+        s = _scorer()
+        changed = {"n0.py", "n1.py", "n2.py"}
+        stats = s.update_cache_incremental(g, changed)
+        assert stats["rebuilt_full"] == 0
+        assert stats["reembedded_nodes"] == 3
+        # One embedding_engine.embed() call per changed node's single chunk —
+        # NOT one per node in the 10-node graph (that would be the old
+        # implicit-full-rebuild behaviour this CR removes).
+        assert len(s.embedding_engine.calls) == 3, s.embedding_engine.calls
+        npz = _read_npz(in_tmp / ".graqle" / "chunk_embeddings.npz")
+        assert set(npz["chunk_node_ids"]) == changed
 
     def test_EG16b_empty_delta_is_noop(self, in_tmp):
         """Empty changed set after a cache exists → no embedding work."""
@@ -171,12 +197,14 @@ class TestIncrementalEmbed:
         }
         g = _make_graph(nodes)
         s = _scorer()
-        s.update_cache_incremental(g, {"dir1"})  # first grow → full build
+        s.update_cache_incremental(g, {"dir1"})  # first grow → delta-only embed
         npz = _read_npz(in_tmp / ".graqle" / "chunk_embeddings.npz")
         assert "dir1" in npz["desc_keys"]
 
-    def test_EG17_drift_self_heals(self, in_tmp):
-        """If the post-update key-set diverges from the graph, full rebuild fires."""
+    def test_EG17_drift_does_not_trigger_full_rebuild(self, in_tmp):
+        """CR-GROW-03: drift (post-update key-set diverges from the graph) is
+        logged for visibility only -- it must NEVER trigger an implicit full
+        rebuild inside grow."""
         nodes = {
             "a.py": _make_node("a.py", "a", "PythonModule", "a",
                                chunks=[{"type": "function", "text": "def a(): pass  # a body here"}]),
@@ -184,7 +212,7 @@ class TestIncrementalEmbed:
         g = _make_graph(nodes)
         ChunkScorer(embedding_engine=_StubEngine()).update_cache_incremental(g, set(nodes))
         s = _scorer()
-        # Force drift: make _drift_detected return True once.
+        # Force drift: make _drift_detected return True.
         calls = {"n": 0}
         real = ChunkScorer.build_cache
 
@@ -195,8 +223,8 @@ class TestIncrementalEmbed:
         with patch.object(ChunkScorer, "_drift_detected", return_value=True), \
              patch.object(ChunkScorer, "build_cache", spy_build):
             stats = s.update_cache_incremental(g, {"a.py"})
-        assert stats["rebuilt_full"] == 1
-        assert calls["n"] == 1  # full rebuild was invoked
+        assert stats["rebuilt_full"] == 0
+        assert calls["n"] == 0  # full rebuild was NEVER invoked despite drift
 
     def test_EG10_rsec1_redacts_secret_chunks(self, in_tmp):
         """R-SEC-1: SECRET+ chunk text never reaches the embedding engine."""

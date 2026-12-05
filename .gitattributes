@@ -4,3 +4,6 @@
 # matches, so the test fails on a fresh clone for no behavioural reason.
 # Pin it to LF everywhere.
 tests/fixtures/*.json -text eol=lf
+
+# CR-020 AC-10: continuity fixtures are byte-hashed; never let autocrlf rewrite them.
+examples/model_swap_continuity/fixtures/**/*.json binary

@@ -318,6 +318,9 @@ class HybridDispatcher:
             hub_args["local_files"] = self._read_local_files(confined)
         hub_message = {**message, "params": {**(message.get("params") or {}), "arguments": hub_args}}
         if not writing:
+            if short == "review":
+                # CR-SDK-RELAY-01 D3: confined, size-bounded file text for the hub review
+                hub_args["local_files"] = self._read_local_files(confined)
             return self._forward(hub_message)
 
         with FileLock(self.root / ".graqle" / "relay.lock"):

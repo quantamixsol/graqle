@@ -1,0 +1,36 @@
+{
+  "activated_node_ids": [
+    "n1",
+    "n2",
+    "n3",
+    "lesson_a"
+  ],
+  "answer": "Article 13 sets the transparency obligations for providers.",
+  "backend": {
+    "backend_status": "ok",
+    "id": "synthetic:slot-a",
+    "is_fallback": false,
+    "responded_by": "synthetic:slot-a"
+  },
+  "evidence_pointers": [
+    "n1",
+    "n2"
+  ],
+  "gate_outcome": null,
+  "lesson_ids": [
+    "lesson_a"
+  ],
+  "question_id": "q1",
+  "reasoning_mode": "full",
+  "repeat": 1,
+  "schema": "cr020-recording-1",
+  "snapshot": {
+    "chunk_count": 410,
+    "edge_count": 340,
+    "embedding_coverage": 1.0,
+    "node_count": 120,
+    "snapshot_id": "synthetic-snapshot-1",
+    "vector_index_state": "ONLINE"
+  },
+  "synthetic": true
+}

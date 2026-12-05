@@ -5110,7 +5110,14 @@ class KogniDevServer(PerSessionStateMixin):
                     "hint": "Use graq_inspect with stats=true to see available nodes.",
                 })
             neighbors = self._get_neighbor_summaries(node.id)
-            props = self._redact(node.properties)
+            # CR-DOG-05: with graph.lazy_topology the raw embedding property is
+            # not resident; merge it into this response only (the resident
+            # node is not mutated) so the output matches flag-off.
+            node_props = dict(node.properties)
+            restored = graph.fetch_embeddings_transient([node.id])
+            if node.id in restored:
+                node_props["embedding"] = restored[node.id]
+            props = self._redact(node_props)
             return json.dumps({
                 "id": node.id,
                 "label": node.label,
@@ -8818,6 +8825,8 @@ class KogniDevServer(PerSessionStateMixin):
                 "matches": 1,
                 "lines_changed": abs(lines_after - lines_before),
                 "bytes_delta": bytes_delta,
+                # CR-SDK-RELAY-01 D1: the hybrid relay applies only ``writes``
+                "writes": [{"file_path": file_path, "content": new_file}],
             })
 
         # Step 5: write backup before touching the target
@@ -10998,6 +11007,14 @@ class KogniDevServer(PerSessionStateMixin):
 
         # Gather content
         content = diff
+        # CR-SDK-RELAY-01 D3: the hybrid relay attaches the confined local file
+        # text (workspace-relative keys); review it instead of resolving the
+        # path against the hub's graph root.
+        _local = args.get("local_files")
+        if not content and file_path and isinstance(_local, dict):
+            _attached = _local.get(file_path)
+            if isinstance(_attached, str):
+                content = _attached
         if not content and file_path:
             # B3: Use shared _resolve_file_path (replaces inline code)
             try:

@@ -43,6 +43,7 @@ from graqle.ontology.assurance import (
     EdgeKind,
     _check_iso_utc,
 )
+from graqle.ontology.ordered_kinds import ORDERED_KIND_REGISTRY
 
 __all__ = [
     "ORDERED_EDGE_KINDS",
@@ -56,7 +57,8 @@ __all__ = [
 OpKind = Literal["create_node", "set_if_absent", "create_edge", "resign_node", "resign_edge"]
 
 #: Edge kinds that carry the ordering rule (d) and the DB cardinality properties.
-ORDERED_EDGE_KINDS: frozenset[EdgeKind] = frozenset({EdgeKind.SUPERSEDES, EdgeKind.CORRECTS})
+#: Derived from the single ordered-kind registry (CR-021 section 6.9).
+ORDERED_EDGE_KINDS: frozenset[EdgeKind] = frozenset(EdgeKind(n) for n in ORDERED_KIND_REGISTRY.names())
 
 #: Fields an SDK write can never change once a node has them (Research ruling 9).
 WRITE_ONCE_NODE_FIELDS: tuple[str, ...] = (
@@ -82,11 +84,8 @@ RESERVED_PROPS: frozenset[str] = frozenset(
     {
         "integrity_digest",
         "integrity_hmac_version",
-        "supersedes_in",
-        "supersedes_out",
-        "corrects_in",
-        "corrects_out",
         "assurance_filled_fields",
+        *ORDERED_KIND_REGISTRY.all_cardinality_props(),
     }
 )
 
