@@ -195,11 +195,11 @@ def test_make_layer_stage_end_to_end() -> None:
     assert SourceSpan and TypedRecord  # imported to pin the schema names this bridge relies on
 
 
-def test_settings_default_off_and_config_version_unchanged_when_off() -> None:
+def test_settings_default_graph_and_config_version_unchanged_when_off() -> None:
     from graqle.assurance.settings import DagSettings, config_version
 
-    off = DagSettings()
-    assert off.decision_layer == "off"
+    assert DagSettings().decision_layer == "graph"  # DAG-WIRE-01: default ON
+    off = DagSettings(decision_layer="off")
     graph = DagSettings(decision_layer="graph")
     assert config_version(off) != config_version(graph)
     assert "decision_layer" not in __import__(

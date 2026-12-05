@@ -45,11 +45,19 @@ def _build_gate() -> BaselineAdmissionGate:
         raise ConfigurationError("provenance settings are not available")
     record = load_manifest(cfg.key_manifest_path)
     signer = DagSigner(cfg, record.manifest, high_water=record.high_water)
+    layer_stage = None
+    if settings.decision_layer == "graph":
+        # Imported only when the layer is on; "off" never loads the layer package.
+        from graqle.assurance.decision_layer.default_wiring import resolve_layer_wiring
+
+        layer_stage = resolve_layer_wiring().stage  # partial provider: ConfigurationError
     return BaselineAdmissionGate(
         registry=default_registry(),
         settings=settings,
         recorder=build_recorder(cfg, signer),
         routing=BaselineRoutingSettings.from_env(),
+        layer_stage=layer_stage,
+        layer_mode=settings.decision_layer,
     )
 
 
@@ -60,6 +68,16 @@ def build_default_provider() -> RuntimeProvider:
     except RuntimeNotRegisteredError:
         raise
     except Exception as exc:  # configuration, key, manifest or I/O problem: loud, at start-up
+        # Lazy import: only the error path pays for it; a successful build with the layer off
+        # still never loads the layer package.
+        # The import itself must not mask the original build exception (N-1).
+        try:
+            from graqle.assurance.decision_layer.default_wiring import LayerConfigurationError
+        except Exception:  # noqa: BLE001 - fall through to the generic start-up error below
+            LayerConfigurationError = None  # type: ignore[assignment,misc]
+
+        if LayerConfigurationError is not None and isinstance(exc, LayerConfigurationError):
+            raise  # a partly configured layer provider is reported as ConfigurationError
         raise RuntimeNotRegisteredError(
             f"the default DAG runtime provider could not be built ({type(exc).__name__}: {exc}); "
             "fix the GRAQLE_DAG_* settings or call "

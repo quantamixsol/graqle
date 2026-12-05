@@ -253,9 +253,10 @@ class DagSettings(BaseSettings):
     escalation_role: str = "lead"                         # must be a core.rbac.ROLE_PERMISSIONS key
     escalation_sla_minutes: int = Field(default=240, gt=0)  # operational safe default
 
-    # ── graph decision layer switch (default off) ─────────────────────
-    # "off" (default): the layer is never imported. "graph": the gate consults it.
-    decision_layer: Literal["off", "graph"] = "off"
+    # ── graph decision layer switch ───────────────────────────────────
+    # "graph" (default, DAG-WIRE-01): the gate consults the layer; with no provider configured
+    # it answers NOT_APPLICABLE. One opt-out line: decision_layer = off (the layer is never imported).
+    decision_layer: Literal["off", "graph"] = "graph"
 
     # ── CR-016 / CR-017 ontology + propagation ────────────────────────────
     ontology_shapes_path: str | None = None

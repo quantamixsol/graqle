@@ -39,11 +39,14 @@ from graqle.assurance.outcomes import GateOutcome
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["apply_decision_layer", "make_layer_stage"]
+__all__ = ["NOT_APPLICABLE", "apply_decision_layer", "combine_outcome", "make_layer_stage"]
 
 RULE_LAYER_DENY = "DAG-RT-L01"
 RULE_LAYER_HOLD = "DAG-RT-L02"
 RULE_LAYER_ERROR = "DAG-RT-L03"
+
+#: Layer outcome meaning "no opinion" (no provider configured). Never stricter than the base.
+NOT_APPLICABLE = "NOT_APPLICABLE"
 
 # Strictness order used to keep the stricter of the base and the layer outcome.
 _STRICTNESS = {
@@ -71,27 +74,65 @@ def apply_decision_layer(
     """Combine the base verdict with the layer's outcome. Never raises, never lowers strictness."""
     if dv.outcome is GateOutcome.REJECT:
         return dv  # nothing is stricter
+    _label, found, lrule, lcodes, lerrors = layer_result(stage, candidate, ctx)
+    return _stricter(dv, found, rule=lrule, codes=lcodes, errors=lerrors)
+
+
+def layer_result(
+    stage: Callable[[GateCandidate, EvaluationContext], Any] | None,
+    candidate: GateCandidate,
+    ctx: EvaluationContext,
+) -> tuple[str, GateOutcome, str, tuple[str, ...], tuple[str, ...]]:
+    """The one shared layer evaluation used by both gate hosts. Never raises.
+
+    Returns ``(label, outcome, rule, codes, errors)``: ``label`` is the layer verdict as
+    recorded (PERMIT, DENY, HOLD, NOT_APPLICABLE or ERROR); ``outcome`` is the gate outcome the
+    layer asks for (EXECUTE when it has no objection).
+    """
     err = ("DAG-TR-010-EVALUATION_ERROR",)
     if stage is None:
-        return _stricter(dv, GateOutcome.ESCALATE, rule=RULE_LAYER_ERROR, codes=err,
-                         errors=("decision_layer: switch is graph but no layer is wired",))
+        return ("ERROR", GateOutcome.ESCALATE, RULE_LAYER_ERROR, err,
+                ("decision_layer: switch is graph but no layer is wired",))
     try:
-        result = stage(candidate, ctx)
-        outcome = getattr(result, "outcome", None)
+        layer_outcome = getattr(stage(candidate, ctx), "outcome", None)
     except Exception as exc:  # fail closed; the layer never decides EXECUTE alone
         logger.warning("decision layer failed closed: %s", type(exc).__name__)
-        return _stricter(dv, GateOutcome.ESCALATE, rule=RULE_LAYER_ERROR, codes=err,
-                         errors=(f"decision_layer: {type(exc).__name__}",))
-    if outcome == PERMIT:
-        return dv
-    if outcome == DENY:
-        return _stricter(dv, GateOutcome.REJECT, rule=RULE_LAYER_DENY,
-                         codes=("DAG-TR-017-DECISION_LAYER_DENY",))
-    if outcome == HOLD:
-        return _stricter(dv, GateOutcome.HOLD, rule=RULE_LAYER_HOLD,
-                         codes=("DAG-TR-012-HOLD_EVIDENCE_INCOMPLETE",))
-    return _stricter(dv, GateOutcome.ESCALATE, rule=RULE_LAYER_ERROR, codes=err,
-                     errors=("decision_layer: unrecognised outcome",))
+        return ("ERROR", GateOutcome.ESCALATE, RULE_LAYER_ERROR, err,
+                (f"decision_layer: {type(exc).__name__}",))
+    if layer_outcome == PERMIT or layer_outcome == NOT_APPLICABLE:
+        # NOT_APPLICABLE: the layer has no opinion; the base verdict stands
+        return (str(layer_outcome), GateOutcome.EXECUTE, "", (), ())
+    if layer_outcome == DENY:
+        return ("DENY", GateOutcome.REJECT, RULE_LAYER_DENY, ("DAG-TR-017-DECISION_LAYER_DENY",), ())
+    if layer_outcome == HOLD:
+        return ("HOLD", GateOutcome.HOLD, RULE_LAYER_HOLD, ("DAG-TR-012-HOLD_EVIDENCE_INCOMPLETE",), ())
+    return ("ERROR", GateOutcome.ESCALATE, RULE_LAYER_ERROR, err,
+            ("decision_layer: unrecognised outcome",))
+
+
+def combine_outcome(
+    outcome: GateOutcome,
+    rule: str,
+    codes: Sequence[str],
+    stage: Callable[[GateCandidate, EvaluationContext], Any] | None,
+    candidate: GateCandidate,
+    ctx: EvaluationContext,
+) -> tuple[GateOutcome, str, list[str], list[str], str]:
+    """Same combination as :func:`apply_decision_layer`, on a bare outcome (pre-record).
+
+    Returns ``(outcome, rule, codes, errors, layer_label)``; the base values come back
+    untouched unless the layer is strictly stricter. The label is the layer verdict for the
+    provenance record (``NOT_EVALUATED`` when the base was already REJECT). Never raises.
+    """
+    if outcome is GateOutcome.REJECT:
+        return outcome, rule, list(codes), [], "NOT_EVALUATED"
+    label, found, lrule, lcodes, lerrors = layer_result(stage, candidate, ctx)
+    if _STRICTNESS[found] < _STRICTNESS[outcome]:
+        return outcome, rule, list(codes), [], label
+    if _STRICTNESS[found] == _STRICTNESS[outcome]:
+        # Same strictness: keep the base outcome and rule, but never drop the layer error text.
+        return outcome, rule, list(codes), list(lerrors), label
+    return found, lrule, list(dict.fromkeys([*codes, *lcodes])), list(lerrors), label
 
 
 def make_layer_stage(
