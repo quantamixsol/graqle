@@ -10,14 +10,16 @@ All notable changes to GraQle are documented in this file.
 
 - `graqle.assurance.decision_layer`: a graph decision layer (typed rule schema, deterministic solver, outcome-sensitive
   deferral, deciding-set explanation, relevance-checked claim verification and a bridge onto the five gate verdicts). The
-  layer is present and OFF: `DagSettings.decision_layer` defaults to `"off"`, nothing imports the package while it is off,
-  and the `config_version` fingerprint is unchanged when it is off. No default is flipped in this release.
-- The `GRAQLE_DAG_DECISION_LAYER=graph` setting is read into `DagSettings.decision_layer`, but the default gate provider
-  does not yet consume it; the gate takes a layer callable through its `decision_layer` argument. A user who upgrades and
-  does nothing sees no change.
-- Limits: in graph mode with no layer callable supplied, `bridge.apply_decision_layer` fails closed and every non-REJECT
-  verdict becomes ESCALATE. Wiring the setting into the default provider and making it default ON are planned for 0.91
-  (DAG-WIRE-01).
+  layer is ON by default (DAG-WIRE-01): `DagSettings.decision_layer` defaults to `"graph"` and the default gate provider
+  consumes it. The layer can only tighten a verdict, never loosen one.
+- Pass-through without a provider: with no layer provider configured, the layer answers `NOT_APPLICABLE` (no opinion), so
+  the verdict equals the one without the layer; no model or network call is made. A partly configured provider is a
+  `ConfigurationError` at build time. Providers come only from explicit configuration
+  (`graqle.assurance.decision_layer.default_wiring.configure_layer_provider`); nothing is discovered automatically.
+- With the layer on, each recorded gate event carries two extra policy refs (`layer_mode`, `layer_verdict`) and the
+  `config_version` fingerprint differs from the off configuration.
+- One-line opt-out: set `GRAQLE_DAG_DECISION_LAYER=off`. With it off the layer package is never imported, the gate path is
+  the one without the layer, and the `config_version` fingerprint and recorded events carry no layer fields.
 
 ---
 

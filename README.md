@@ -138,11 +138,11 @@ hard gate fails, REJECT. MEDIUM and above routing requires explicit configuratio
 is written as a signed, hash-chained provenance event; if it cannot be written the call is not
 executed.
 
-**Graph decision layer (included, OFF by default in 0.90).** `graqle.assurance.decision_layer` adds typed rules, a
-deterministic solver and an explanation of which rules decided. It is off by default; with it off, behaviour is the same
-as 0.89.0. The `GRAQLE_DAG_DECISION_LAYER=graph` setting is not yet consumed by the default gate provider: the layer is
-used only when a layer callable is passed to the gate, and graph mode without one escalates every non-REJECT verdict.
-Wiring and default ON are planned for 0.91 (DAG-WIRE-01).
+**Graph decision layer (included, ON by default in 0.90).** `graqle.assurance.decision_layer` adds typed rules, a
+deterministic solver and an explanation of which rules decided. It is on by default and can only tighten a verdict. Without
+a configured provider it is a pass-through (it gives no opinion, so verdicts are unchanged and no model or network call is
+made); a partly configured provider is a configuration error at start-up. To switch it off with one line, set
+`GRAQLE_DAG_DECISION_LAYER=off`; with it off, behaviour is the same as 0.89.0.
 
 This is a policy-scoped authorisation at evidence tier BASELINE. It is not informed by the graph
 and is not a safety verification.
