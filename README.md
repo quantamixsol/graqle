@@ -139,9 +139,10 @@ is written as a signed, hash-chained provenance event; if it cannot be written t
 executed.
 
 **Graph decision layer (included, OFF by default in 0.90).** `graqle.assurance.decision_layer` adds typed rules, a
-deterministic solver and an explanation of which rules decided. It is off unless `GRAQLE_DAG_DECISION_LAYER=graph` is
-set; with it off, behaviour is the same as 0.89.0. It is not yet wired into the default provider, so turning it on needs
-a layer callable in the gate components. Default ON is planned for 0.91 (DAG-WIRE-01).
+deterministic solver and an explanation of which rules decided. It is off by default; with it off, behaviour is the same
+as 0.89.0. The `GRAQLE_DAG_DECISION_LAYER=graph` setting is not yet consumed by the default gate provider: the layer is
+used only when a layer callable is passed to the gate, and graph mode without one escalates every non-REJECT verdict.
+Wiring and default ON are planned for 0.91 (DAG-WIRE-01).
 
 This is a policy-scoped authorisation at evidence tier BASELINE. It is not informed by the graph
 and is not a safety verification.
