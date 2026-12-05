@@ -1,9 +1,9 @@
-"""Solver parity with the filed method. Synthetic fixtures only.
+"""Solver parity with the deferral enumeration method. Synthetic fixtures only.
 
 The same cases as test_decision_layer_enumeration.py (interval flip, boundary equality,
 undetermined derived fact, date, categorical) run directly through ``solve`` at each
-representative value the filed method enumerates. The solver must return the filed result
-for every one of them, so the deferral layer can rely on it.
+representative value the enumeration method produces. The solver must return the expected
+result for every one of them, so the deferral layer can rely on it.
 """
 
 from __future__ import annotations

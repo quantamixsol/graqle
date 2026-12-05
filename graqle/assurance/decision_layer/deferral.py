@@ -12,7 +12,7 @@ Admissible values come from the caller (``domains``); the SDK holds no defaults.
 the solver actually asks for are enumerated (the cone), one branch at a time.
 
 Instead of a hand-picked ``domains`` entry the caller may declare how an unknown fact is
-enumerated (``fact_kinds``), following the filed enumeration method:
+enumerated (``fact_kinds``), following the enumeration method below:
 
   * ``Numeric``: one representative value from every interval the thresholds of the rules
     reading the fact create, plus each threshold value itself (two extreme values are not

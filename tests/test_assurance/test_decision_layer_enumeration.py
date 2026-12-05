@@ -1,4 +1,4 @@
-"""Deferral enumerates per the filed method. Synthetic fixtures only."""
+"""Deferral enumerates per the documented enumeration method. Synthetic fixtures only."""
 
 from __future__ import annotations
 
