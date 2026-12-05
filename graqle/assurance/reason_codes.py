@@ -448,7 +448,7 @@ _SEED: tuple[ReasonCode, ...] = (
         Severity.CRITICAL,
         "GATE",
         "The graph decision layer denies this action; change the action or the case facts.",
-        "0.86.0",
+        "0.90.0",
     ),
     # Provenance (CR-018)
     ReasonCode(
