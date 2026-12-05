@@ -1,4 +1,29 @@
-"""Graph decision layer (default OFF). Imported only when enabled."""
+"""Graph decision layer. Imported only when the layer is enabled."""
 
-from graqle.assurance.decision_layer.schema import *  # noqa: F401,F403
-from graqle.assurance.decision_layer.schema import __all__  # noqa: F401
+from graqle.assurance.decision_layer.schema import (
+    AuthorityClaim,
+    OntologyError,
+    OntologyProvider,
+    RuleNode,
+    SchemaError,
+    SourceSpan,
+    TypedRecord,
+    ValidationResult,
+    Violation,
+    validate_records,
+    validate_rule,
+)
+
+__all__ = [
+    "AuthorityClaim",
+    "OntologyError",
+    "OntologyProvider",
+    "RuleNode",
+    "SchemaError",
+    "SourceSpan",
+    "TypedRecord",
+    "ValidationResult",
+    "Violation",
+    "validate_records",
+    "validate_rule",
+]

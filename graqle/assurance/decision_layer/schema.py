@@ -1,7 +1,7 @@
 """Typed record / rule-node schema and ontology interface.
 
 The SDK ships INTERFACES only. A provider supplies the domain ontology; this module
-holds no domain vocabulary, thresholds or prompts (CR-R26-SDK, confidentiality rules).
+holds no domain vocabulary, thresholds or prompts (REL-090-REL, confidentiality rules).
 
 Validation is deterministic and fail-closed: a record that asserts an authority which
 its own source span does not evidence is rejected, never repaired.
