@@ -4,7 +4,7 @@ All notable changes to GraQle are documented in this file.
 
 ---
 
-## 0.89.0 (release candidate, not yet published; includes the 0.88.0 content)
+## 0.89.0 (2026-12-05; includes the 0.88.0 content)
 
 ### Added
 
