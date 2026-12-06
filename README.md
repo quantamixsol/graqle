@@ -138,12 +138,11 @@ hard gate fails, REJECT. MEDIUM and above routing requires explicit configuratio
 is written as a signed, hash-chained provenance event; if it cannot be written the call is not
 executed.
 
-**Graph decision layer (included, OFF by default in 0.90).** `graqle.assurance.decision_layer` adds typed rules, a
-deterministic solver and an explanation of which rules decided. It is off by default (default ON is planned for 0.91) and
-can only tighten a verdict. To enable it with one line, set `GRAQLE_DAG_DECISION_LAYER=graph` (with
-`GRAQLE_DAG_ENABLED`). With it enabled and no configured provider it is a pass-through (it gives no opinion, so verdicts
-are unchanged and no model or network call is made); a partly configured provider is a configuration error at start-up.
-With it off, behaviour is the same as 0.89.0.
+**Graph decision layer (included, ON by default in 0.90).** `graqle.assurance.decision_layer` adds typed rules, a
+deterministic solver and an explanation of which rules decided. It is on by default and can only tighten a verdict. Without
+a configured provider it is a pass-through (it gives no opinion, so verdicts are unchanged and no model or network call is
+made); a partly configured provider is a configuration error at start-up. To switch it off with one line, set
+`GRAQLE_DAG_DECISION_LAYER=off`; with it off, behaviour is the same as 0.89.0.
 
 This is a policy-scoped authorisation at evidence tier BASELINE. It is not informed by the graph
 and is not a safety verification.

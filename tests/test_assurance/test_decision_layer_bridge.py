@@ -192,10 +192,10 @@ def test_make_layer_stage_end_to_end() -> None:
     assert _gate("graph", permitted).evaluate(CANDIDATE, make_ctx()).outcome is GateOutcome.EXECUTE
 
 
-def test_settings_default_off_and_config_version_unchanged_when_off() -> None:
+def test_settings_default_graph_and_config_version_unchanged_when_off() -> None:
     from graqle.assurance.settings import DagSettings, config_version
 
-    assert DagSettings().decision_layer == "off"  # 0.90 ships the layer OFF by default
+    assert DagSettings().decision_layer == "graph"  # DAG-WIRE-01: default ON
     off = DagSettings(decision_layer="off")
     graph = DagSettings(decision_layer="graph")
     assert config_version(off) != config_version(graph)

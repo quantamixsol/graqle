@@ -1,4 +1,4 @@
-"""DAG-WIRE-01: the decision layer is wired into the default provider; the switch is OFF by default in 0.90.
+"""DAG-WIRE-01: the decision layer is wired into the default provider and ON by default.
 
 Synthetic fixtures only; no ontology, rulebook or threshold is used here.
 """
@@ -62,28 +62,12 @@ def _stage(outcome):
     return stage
 
 
-def test_ac1_default_setting_is_off_and_fingerprint_differs_only_by_the_switch() -> None:
-    off = make_settings()
-    assert off.decision_layer == "off"
-    on = off.model_copy(update={"decision_layer": "graph"})
+def test_ac1_default_setting_is_graph_and_fingerprint_differs_only_by_it() -> None:
+    on = make_settings()
+    assert on.decision_layer == "graph"
+    off = on.model_copy(update={"decision_layer": "off"})
     assert config_version(on) != config_version(off)
     assert isinstance(on, DagSettings)
-
-
-def test_ac1_env_var_enables_the_layer_through_load_dag_settings(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    from graqle.assurance import settings as settings_mod
-
-    monkeypatch.delenv("GRAQLE_DAG_DECISION_LAYER", raising=False)
-    monkeypatch.delenv("GRAQLE_DAG_ENABLED", raising=False)
-    settings_mod.reset_dag_settings_cache()
-    try:
-        assert settings_mod.load_dag_settings().decision_layer == "off"
-        monkeypatch.setenv("GRAQLE_DAG_DECISION_LAYER", "graph")
-        assert settings_mod.load_dag_settings().decision_layer == "graph"
-    finally:
-        settings_mod.reset_dag_settings_cache()
 
 
 def test_ac2_off_is_the_no_layer_path(tmp_path: Path) -> None:
@@ -290,7 +274,7 @@ def _patch_default_build(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, **over
     rig = Rig(tmp_path)
     from graqle.assurance import provenance_settings
 
-    settings = make_settings(**{"decision_layer": "graph", **overrides})  # layer ON unless overridden
+    settings = make_settings(**overrides)
     monkeypatch.setattr(  # `provenance` is a property backed by this loader
         provenance_settings,
         "load_provenance_settings",

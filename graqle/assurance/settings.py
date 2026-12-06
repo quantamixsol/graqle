@@ -254,9 +254,9 @@ class DagSettings(BaseSettings):
     escalation_sla_minutes: int = Field(default=240, gt=0)  # operational safe default
 
     # ── graph decision layer switch ───────────────────────────────────
-    # "off" (default in 0.90): the layer is never imported and config_version is unchanged.
-    # One enable line: GRAQLE_DAG_DECISION_LAYER=graph (with GRAQLE_DAG_ENABLED).
-    decision_layer: Literal["off", "graph"] = "off"
+    # "graph" (default, DAG-WIRE-01): the gate consults the layer; with no provider configured
+    # it answers NOT_APPLICABLE. One opt-out line: decision_layer = off (the layer is never imported).
+    decision_layer: Literal["off", "graph"] = "graph"
 
     # ── CR-016 / CR-017 ontology + propagation ────────────────────────────
     ontology_shapes_path: str | None = None
