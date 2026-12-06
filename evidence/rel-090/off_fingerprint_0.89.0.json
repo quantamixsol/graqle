@@ -1,0 +1,39 @@
+{
+ "case": {
+  "actor": "agent-1",
+  "impact": 0,
+  "risk": "LOW"
+ },
+ "config_version_default_settings": "sha256:1c6068bad6f000ede99b2e28be428b657a5ab393c3b15a3b61b9c5dbe46ee8e9",
+ "decision_layer_env": null,
+ "determinism_record": {
+  "config_version": "sha256:d46174362f733045f37e286d0adaa7c97216c903a6f71d232a80fd0dcee494d9",
+  "decisive_conditions": [
+   "DAG-RT-BASELINE-ADMIT"
+  ],
+  "inputs_hash": "sha256:3945d047db420e065f8453e2ef5202c891d50a76c6e45263932aa73e6999c3f7",
+  "probabilistic": false,
+  "rule_id": "DAG-RT-BASELINE-ADMIT",
+  "rule_version": "1",
+  "variance": null
+ },
+ "graqle_file": "/home/coord/gq/cap089-c337a32/venv/lib/python3.10/site-packages/graqle/__init__.py",
+ "graqle_version": "0.89.0",
+ "policy_refs": [
+  "policy:default-public",
+  "classification:PUBLIC",
+  "rule:DAG-RT-BASELINE-ADMIT",
+  "vector_source:BASELINE",
+  "evidence_tier:BASELINE",
+  "decision_path:BASELINE_ADMISSION",
+  "validation_status:BASELINE_GATES_PASSED",
+  "hold_code:NONE",
+  "risk:LOW",
+  "impact:ZERO",
+  "actor_tier:LOWEST",
+  "contradictions:NONE_INJECTED_GRAPH_NOT_CONSULTED",
+  "dependency_nodes:NONE",
+  "freshness:CURRENT"
+ ],
+ "python": "3.10.22"
+}
