@@ -6478,11 +6478,11 @@ class KogniDevServer(PerSessionStateMixin):
 
         cap: int | None = None
         graph_for_cap = None
-        # hasattr: a server without a graph attribute has no graph, so no cap
-        if input_valid and hasattr(self, "_graph"):
+        if input_valid:
             try:
                 graph_for_cap = self._load_graph()
-            except (OSError, ValueError, RuntimeError, TimeoutError) as cap_exc:
+            except (AttributeError, OSError, ValueError, RuntimeError, TimeoutError) as cap_exc:
+                # AttributeError: server constructed without a graph
                 # no loadable graph: no cap, as before
                 logger.debug("release gate: graph load for node cap failed: %s", cap_exc)
                 graph_for_cap = None
