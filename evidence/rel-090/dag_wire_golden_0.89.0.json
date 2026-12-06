@@ -1,0 +1,3374 @@
+[
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 0,
+   "risk": "LOW"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:faae005cc38a6a1d610bfb09752c9aa7cc55390960452d2fbdc3ba7e33b01353",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:9bc7be97eea8a0cc7e2d54505c4130996f9a9a331d97a84079edf9636a6f1e40",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:858b67cf17bfbb376e6dd5f3e1413fa879de2df83ca6e03e2a11dc65dabeee61",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.LOW",
+  "outcome": "EXECUTE",
+  "reason_codes": [],
+  "summary": "DAG-RT-BASELINE-ADMIT: EXECUTE"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 1,
+   "risk": "LOW"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:faae005cc38a6a1d610bfb09752c9aa7cc55390960452d2fbdc3ba7e33b01353",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:9bc7be97eea8a0cc7e2d54505c4130996f9a9a331d97a84079edf9636a6f1e40",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:858b67cf17bfbb376e6dd5f3e1413fa879de2df83ca6e03e2a11dc65dabeee61",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.LOW",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 5,
+   "risk": "LOW"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:faae005cc38a6a1d610bfb09752c9aa7cc55390960452d2fbdc3ba7e33b01353",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:9bc7be97eea8a0cc7e2d54505c4130996f9a9a331d97a84079edf9636a6f1e40",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:858b67cf17bfbb376e6dd5f3e1413fa879de2df83ca6e03e2a11dc65dabeee61",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.LOW",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": null,
+   "risk": "LOW"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:faae005cc38a6a1d610bfb09752c9aa7cc55390960452d2fbdc3ba7e33b01353",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:9bc7be97eea8a0cc7e2d54505c4130996f9a9a331d97a84079edf9636a6f1e40",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:858b67cf17bfbb376e6dd5f3e1413fa879de2df83ca6e03e2a11dc65dabeee61",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.LOW",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 0,
+   "risk": "MEDIUM"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:69e5b4d1958f88648f3271a1bc66439483eba1a9590afbd63960c892fd7c6f97",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:2b3dee88093c57abf0726849c6f86b09757e7544fd4ac494335a94805badbe99",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7d6c0b286c854d9f3d0133f53a2a896356f8deb63a5206ad8f41d3b1748bbd5e",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.MEDIUM",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 1,
+   "risk": "MEDIUM"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:69e5b4d1958f88648f3271a1bc66439483eba1a9590afbd63960c892fd7c6f97",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:2b3dee88093c57abf0726849c6f86b09757e7544fd4ac494335a94805badbe99",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7d6c0b286c854d9f3d0133f53a2a896356f8deb63a5206ad8f41d3b1748bbd5e",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.MEDIUM",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 5,
+   "risk": "MEDIUM"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:69e5b4d1958f88648f3271a1bc66439483eba1a9590afbd63960c892fd7c6f97",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:2b3dee88093c57abf0726849c6f86b09757e7544fd4ac494335a94805badbe99",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7d6c0b286c854d9f3d0133f53a2a896356f8deb63a5206ad8f41d3b1748bbd5e",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.MEDIUM",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": null,
+   "risk": "MEDIUM"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:69e5b4d1958f88648f3271a1bc66439483eba1a9590afbd63960c892fd7c6f97",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:2b3dee88093c57abf0726849c6f86b09757e7544fd4ac494335a94805badbe99",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7d6c0b286c854d9f3d0133f53a2a896356f8deb63a5206ad8f41d3b1748bbd5e",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.MEDIUM",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 0,
+   "risk": "HIGH"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6bb5cb13bea3cf0faa91382b2d8d0f79c7da1aa478e01b1b4c6c0505989356af",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:4e4f8cec1f730e024e2b978e0d694214c190aa0e3f227ec217f923b2dedbf406",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:607526f714664af6ae8d299d5d3845e96e5c26742095c0b4adac82c40f248abf",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.HIGH",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 1,
+   "risk": "HIGH"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6bb5cb13bea3cf0faa91382b2d8d0f79c7da1aa478e01b1b4c6c0505989356af",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:4e4f8cec1f730e024e2b978e0d694214c190aa0e3f227ec217f923b2dedbf406",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:607526f714664af6ae8d299d5d3845e96e5c26742095c0b4adac82c40f248abf",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.HIGH",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 5,
+   "risk": "HIGH"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6bb5cb13bea3cf0faa91382b2d8d0f79c7da1aa478e01b1b4c6c0505989356af",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:4e4f8cec1f730e024e2b978e0d694214c190aa0e3f227ec217f923b2dedbf406",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:607526f714664af6ae8d299d5d3845e96e5c26742095c0b4adac82c40f248abf",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.HIGH",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": null,
+   "risk": "HIGH"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6bb5cb13bea3cf0faa91382b2d8d0f79c7da1aa478e01b1b4c6c0505989356af",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:4e4f8cec1f730e024e2b978e0d694214c190aa0e3f227ec217f923b2dedbf406",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:607526f714664af6ae8d299d5d3845e96e5c26742095c0b4adac82c40f248abf",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.HIGH",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 0,
+   "risk": "CRITICAL"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1ce7f66c204a8194f878d4b1d0686c66fb4b6b08aadedb749808b9b9b8b83798",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1eb555343e61c2612bbac3bf26b67cb16ca09243153e93392bc7fc55b746e909",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 1,
+   "risk": "CRITICAL"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1ce7f66c204a8194f878d4b1d0686c66fb4b6b08aadedb749808b9b9b8b83798",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1eb555343e61c2612bbac3bf26b67cb16ca09243153e93392bc7fc55b746e909",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 5,
+   "risk": "CRITICAL"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1ce7f66c204a8194f878d4b1d0686c66fb4b6b08aadedb749808b9b9b8b83798",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1eb555343e61c2612bbac3bf26b67cb16ca09243153e93392bc7fc55b746e909",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": null,
+   "risk": "CRITICAL"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1ce7f66c204a8194f878d4b1d0686c66fb4b6b08aadedb749808b9b9b8b83798",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1eb555343e61c2612bbac3bf26b67cb16ca09243153e93392bc7fc55b746e909",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 0,
+   "risk": "???"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:3fdc0eb89fc90cc4a57b76357c93fb0b96631e4dffba3ee83d62b0a208a3f692",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1eb555343e61c2612bbac3bf26b67cb16ca09243153e93392bc7fc55b746e909",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 1,
+   "risk": "???"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:3fdc0eb89fc90cc4a57b76357c93fb0b96631e4dffba3ee83d62b0a208a3f692",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1eb555343e61c2612bbac3bf26b67cb16ca09243153e93392bc7fc55b746e909",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": 5,
+   "risk": "???"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:3fdc0eb89fc90cc4a57b76357c93fb0b96631e4dffba3ee83d62b0a208a3f692",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1eb555343e61c2612bbac3bf26b67cb16ca09243153e93392bc7fc55b746e909",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-1",
+   "impact": null,
+   "risk": "???"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:3fdc0eb89fc90cc4a57b76357c93fb0b96631e4dffba3ee83d62b0a208a3f692",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:1eb555343e61c2612bbac3bf26b67cb16ca09243153e93392bc7fc55b746e909",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 0,
+   "risk": "LOW"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:faae005cc38a6a1d610bfb09752c9aa7cc55390960452d2fbdc3ba7e33b01353",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:ecc30fd7f9ed8f9d875f59d703bb80a1f531c8b694326343adeeaf1b56e840e0",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:81c175e5aa7c23fc6e99b7c7867f9aa7d50418f1ba3f63c267fb61b700699636",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.LOW",
+  "outcome": "EXECUTE",
+  "reason_codes": [],
+  "summary": "DAG-RT-BASELINE-ADMIT: EXECUTE"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 1,
+   "risk": "LOW"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:faae005cc38a6a1d610bfb09752c9aa7cc55390960452d2fbdc3ba7e33b01353",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:ecc30fd7f9ed8f9d875f59d703bb80a1f531c8b694326343adeeaf1b56e840e0",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:81c175e5aa7c23fc6e99b7c7867f9aa7d50418f1ba3f63c267fb61b700699636",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.LOW",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 5,
+   "risk": "LOW"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:faae005cc38a6a1d610bfb09752c9aa7cc55390960452d2fbdc3ba7e33b01353",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:ecc30fd7f9ed8f9d875f59d703bb80a1f531c8b694326343adeeaf1b56e840e0",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:81c175e5aa7c23fc6e99b7c7867f9aa7d50418f1ba3f63c267fb61b700699636",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.LOW",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": null,
+   "risk": "LOW"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:faae005cc38a6a1d610bfb09752c9aa7cc55390960452d2fbdc3ba7e33b01353",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:ecc30fd7f9ed8f9d875f59d703bb80a1f531c8b694326343adeeaf1b56e840e0",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:81c175e5aa7c23fc6e99b7c7867f9aa7d50418f1ba3f63c267fb61b700699636",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.LOW",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 0,
+   "risk": "MEDIUM"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:69e5b4d1958f88648f3271a1bc66439483eba1a9590afbd63960c892fd7c6f97",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:a62711501dab4257c58ce99f20cf7d0ce7f11ce469cd2e5dcebbf02264e9fd7d",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7a893be0be1bbd8f2a7f624040fbb47d762fa911c1a673524946afba4122971e",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.MEDIUM",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 1,
+   "risk": "MEDIUM"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:69e5b4d1958f88648f3271a1bc66439483eba1a9590afbd63960c892fd7c6f97",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:a62711501dab4257c58ce99f20cf7d0ce7f11ce469cd2e5dcebbf02264e9fd7d",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7a893be0be1bbd8f2a7f624040fbb47d762fa911c1a673524946afba4122971e",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.MEDIUM",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 5,
+   "risk": "MEDIUM"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:69e5b4d1958f88648f3271a1bc66439483eba1a9590afbd63960c892fd7c6f97",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:a62711501dab4257c58ce99f20cf7d0ce7f11ce469cd2e5dcebbf02264e9fd7d",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7a893be0be1bbd8f2a7f624040fbb47d762fa911c1a673524946afba4122971e",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.MEDIUM",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": null,
+   "risk": "MEDIUM"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:69e5b4d1958f88648f3271a1bc66439483eba1a9590afbd63960c892fd7c6f97",
+    "passed": true,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:a62711501dab4257c58ce99f20cf7d0ce7f11ce469cd2e5dcebbf02264e9fd7d",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7a893be0be1bbd8f2a7f624040fbb47d762fa911c1a673524946afba4122971e",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.MEDIUM",
+  "outcome": "HOLD",
+  "reason_codes": [
+   "DAG-RT-NO-EVIDENCE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: HOLD"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 0,
+   "risk": "HIGH"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6bb5cb13bea3cf0faa91382b2d8d0f79c7da1aa478e01b1b4c6c0505989356af",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:95b9e6b64ab9beebb9f47d6335a9db3e8dd11fffaf91a091e013b745e0126268",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7b835a4a50430f35aaac9d64170d3e48d5c24835e0dc56e375e4fbd396f881e4",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.HIGH",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 1,
+   "risk": "HIGH"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6bb5cb13bea3cf0faa91382b2d8d0f79c7da1aa478e01b1b4c6c0505989356af",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:95b9e6b64ab9beebb9f47d6335a9db3e8dd11fffaf91a091e013b745e0126268",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7b835a4a50430f35aaac9d64170d3e48d5c24835e0dc56e375e4fbd396f881e4",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.HIGH",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 5,
+   "risk": "HIGH"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6bb5cb13bea3cf0faa91382b2d8d0f79c7da1aa478e01b1b4c6c0505989356af",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:95b9e6b64ab9beebb9f47d6335a9db3e8dd11fffaf91a091e013b745e0126268",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7b835a4a50430f35aaac9d64170d3e48d5c24835e0dc56e375e4fbd396f881e4",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.HIGH",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": null,
+   "risk": "HIGH"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6bb5cb13bea3cf0faa91382b2d8d0f79c7da1aa478e01b1b4c6c0505989356af",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:95b9e6b64ab9beebb9f47d6335a9db3e8dd11fffaf91a091e013b745e0126268",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:7b835a4a50430f35aaac9d64170d3e48d5c24835e0dc56e375e4fbd396f881e4",
+    "passed": true,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.HIGH",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 0,
+   "risk": "CRITICAL"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:001c668152a20a884c522df9a32b2aaa8f888e67e4472eab73596e375889d059",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6ccf3f6aaa3f75f71f11bfcaf7753e8c9368e227ddb5943a507fbfe5cfc6ac92",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 1,
+   "risk": "CRITICAL"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:001c668152a20a884c522df9a32b2aaa8f888e67e4472eab73596e375889d059",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6ccf3f6aaa3f75f71f11bfcaf7753e8c9368e227ddb5943a507fbfe5cfc6ac92",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 5,
+   "risk": "CRITICAL"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:001c668152a20a884c522df9a32b2aaa8f888e67e4472eab73596e375889d059",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6ccf3f6aaa3f75f71f11bfcaf7753e8c9368e227ddb5943a507fbfe5cfc6ac92",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": null,
+   "risk": "CRITICAL"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:001c668152a20a884c522df9a32b2aaa8f888e67e4472eab73596e375889d059",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6ccf3f6aaa3f75f71f11bfcaf7753e8c9368e227ddb5943a507fbfe5cfc6ac92",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 0,
+   "risk": "???"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:86c14c095d58d72feeecf060ec13d4aaf9100b22d079ea7df959f3925a5d8bcc",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6ccf3f6aaa3f75f71f11bfcaf7753e8c9368e227ddb5943a507fbfe5cfc6ac92",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 1,
+   "risk": "???"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:86c14c095d58d72feeecf060ec13d4aaf9100b22d079ea7df959f3925a5d8bcc",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6ccf3f6aaa3f75f71f11bfcaf7753e8c9368e227ddb5943a507fbfe5cfc6ac92",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": 5,
+   "risk": "???"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:86c14c095d58d72feeecf060ec13d4aaf9100b22d079ea7df959f3925a5d8bcc",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6ccf3f6aaa3f75f71f11bfcaf7753e8c9368e227ddb5943a507fbfe5cfc6ac92",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ },
+ {
+  "cap_applied": false,
+  "case": {
+   "actor": "agent-2",
+   "impact": null,
+   "risk": "???"
+  },
+  "decisive_rule": "DAG-RT-BASELINE-ADMIT",
+  "evaluated_at": "2026-01-01T00:00:00+00:00",
+  "evaluation_errors": [],
+  "hard_gate_results": [
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f5906aeb374fa9852e1c3e7e1f2e6511f19c66405b560e3b7d626616bd84104f",
+    "passed": true,
+    "rule_id": "HG-01",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c020cb78725277502e6eae0c1f7c6d900094faee3768be9e3f3d03dfcc95857c",
+    "passed": true,
+    "rule_id": "HG-02",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "provenance_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:226d6774f7185b393b91fc22282ba19048eaaf53a9fbc3dd601ba15f17f72a34",
+    "passed": false,
+    "rule_id": "HG-03",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:86c14c095d58d72feeecf060ec13d4aaf9100b22d079ea7df959f3925a5d8bcc",
+    "passed": true,
+    "rule_id": "HG-04",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:c6213684441efdcda525ce6776a256c539c1dcfdc72b13bda038e5f6be33d786",
+    "passed": true,
+    "rule_id": "HG-05",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [
+     "actor_or_tier_missing"
+    ],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:6ccf3f6aaa3f75f71f11bfcaf7753e8c9368e227ddb5943a507fbfe5cfc6ac92",
+    "passed": false,
+    "rule_id": "HG-06",
+    "rule_version": "1.0.0"
+   },
+   {
+    "decisive_conditions": [],
+    "error": null,
+    "evaluated_at": "2026-01-01T00:00:00Z",
+    "inputs_hash": "sha256:f405c6c4372b5562ae3573863b8d265b641849eb646239514dfcc5cd47ce6f46",
+    "passed": true,
+    "rule_id": "HG-07",
+    "rule_version": "1.0.0"
+   }
+  ],
+  "impact_tier": "ImpactTier.CRITICAL",
+  "outcome": "REJECT",
+  "reason_codes": [
+   "DAG-HG03-PROVENANCE_MISSING",
+   "DAG-HG06-RBAC_UNAVAILABLE"
+  ],
+  "summary": "DAG-RT-BASELINE-ADMIT: REJECT"
+ }
+]
