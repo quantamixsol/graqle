@@ -159,8 +159,6 @@ def test_make_layer_stage_end_to_end() -> None:
     from graqle.assurance.decision_layer.schema import (
         OntologyProvider,
         RuleNode,
-        SourceSpan,
-        TypedRecord,
     )
     from graqle.assurance.decision_layer.solver import OperatorSemantics
 
@@ -192,7 +190,6 @@ def test_make_layer_stage_end_to_end() -> None:
         domains={"t1.a": [True]}, max_solves=8, records_for=records,
     )
     assert _gate("graph", permitted).evaluate(CANDIDATE, make_ctx()).outcome is GateOutcome.EXECUTE
-    assert SourceSpan and TypedRecord  # imported to pin the schema names this bridge relies on
 
 
 def test_settings_default_graph_and_config_version_unchanged_when_off() -> None:

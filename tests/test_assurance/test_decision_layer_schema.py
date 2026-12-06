@@ -102,6 +102,19 @@ def test_overlong_delegation_chain_rejected_not_recursion_error():
     assert "g0" not in codes and any(r.record_id == "g0" for r in res.accepted)
 
 
+@pytest.mark.parametrize(("n", "root_accepted"), [(199, True), (200, True), (201, False)])
+def test_delegation_depth_boundary(n: int, root_accepted: bool):
+    # Chain of n records; the tip is listed first so the walk starts at the deepest end.
+    chain = [_grant(f"g{i}", parent=f"g{i - 1}" if i else None) for i in range(n)]
+    res = validate_records(list(reversed(chain)), _Onto())
+    codes = _codes(res)
+    assert ("g0" not in codes) is root_accepted
+    if root_accepted:
+        assert res.ok and len(res.accepted) == n
+    else:
+        assert codes["g0"] == "BROKEN_DELEGATION" and codes[f"g{n - 1}"] == "BROKEN_DELEGATION"
+
+
 def test_unknown_kind_and_missing_field_explicit():
     recs = [TypedRecord("u", "nope", {}, _span()), TypedRecord("m", "thing", {}, _span())]
     assert _codes(validate_records(recs, _Onto())) == {"u": "UNKNOWN_KIND", "m": "MISSING_FIELD"}
