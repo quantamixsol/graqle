@@ -1,6 +1,6 @@
 RUN=2026-12-06T18:21:15Z HEAD=c337a32d4d3c246b87a1d065c6b166c5bc2617c8
 
-/home/coord/gq/cap089-c337a32/whl/graqle-0.89.0-py3-none-any.whl:
+<capture-dir>/whl/graqle-0.89.0-py3-none-any.whl:
 --hash=sha256:79e939439c8e313c3f881326cd37d3c7e88ec0ab95c694feabe9da44223fb032
 WARNING: typer 0.29.1 does not provide the extra 'all'
 

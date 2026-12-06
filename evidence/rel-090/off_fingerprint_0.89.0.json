@@ -17,7 +17,7 @@
   "rule_version": "1",
   "variance": null
  },
- "graqle_file": "/home/coord/gq/cap089-c337a32/venv/lib/python3.10/site-packages/graqle/__init__.py",
+ "graqle_file": "<capture-dir>/venv/lib/python3.10/site-packages/graqle/__init__.py",
  "graqle_version": "0.89.0",
  "policy_refs": [
   "policy:default-public",
