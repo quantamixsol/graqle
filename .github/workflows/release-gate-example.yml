@@ -29,6 +29,7 @@ jobs:
   release-gate-pypi:
     name: Release Gate (PyPI)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
         with:
@@ -60,7 +61,7 @@ jobs:
             model: eu.anthropic.claude-haiku-4-5-20251001-v1:0
             region: eu-north-1
           activation:
-            max_nodes: 12   # cap the reasoning round: unconstrained it projected 1,492 LLM calls (max_llm_calls halt at 59)
+            max_nodes: 12   # capped at 12 nodes to bound cost
           CFG
 
       - name: Run GraQle Release Gate
@@ -73,6 +74,7 @@ jobs:
           AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
           AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           AWS_DEFAULT_REGION: eu-north-1
+          GRAQLE_RELEASE_GATE_PROVIDER_TIMEOUT: "600"
 
   # VS Code Marketplace gate (uncomment if you publish an extension)
   # release-gate-vscode:

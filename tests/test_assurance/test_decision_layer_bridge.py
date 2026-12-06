@@ -192,8 +192,12 @@ def test_make_layer_stage_end_to_end() -> None:
     assert _gate("graph", permitted).evaluate(CANDIDATE, make_ctx()).outcome is GateOutcome.EXECUTE
 
 
-def test_settings_default_graph_and_config_version_unchanged_when_off() -> None:
+def test_settings_default_graph_and_config_version_unchanged_when_off(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     from graqle.assurance.settings import DagSettings, config_version
+
+    monkeypatch.delenv("GRAQLE_DAG_DECISION_LAYER", raising=False)
 
     assert DagSettings().decision_layer == "graph"  # DAG-WIRE-01: default ON
     off = DagSettings(decision_layer="off")

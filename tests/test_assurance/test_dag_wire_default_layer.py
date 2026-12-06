@@ -34,6 +34,12 @@ def _rbac_ok(monkeypatch: pytest.MonkeyPatch):
 
 
 @pytest.fixture(autouse=True)
+def _default_layer_env(monkeypatch: pytest.MonkeyPatch):
+    # These tests assert the shipped default; a user's =off must not change them.
+    monkeypatch.delenv("GRAQLE_DAG_DECISION_LAYER", raising=False)
+
+
+@pytest.fixture(autouse=True)
 def _clean_provider():
     dw.clear_layer_provider()
     yield

@@ -6473,7 +6473,9 @@ class KogniDevServer(PerSessionStateMixin):
         cap: int | None = None
         try:
             graph_for_cap = self._load_graph()
-        except Exception:  # no loadable graph: no cap, as before
+        except (OSError, ValueError, RuntimeError, TimeoutError) as cap_exc:
+            # no loadable graph: no cap, as before
+            logger.debug("release gate: graph load for node cap failed: %s", cap_exc)
             graph_for_cap = None
         if graph_for_cap is not None:
             configured = getattr(graph_for_cap.config.activation, "max_nodes", None)
