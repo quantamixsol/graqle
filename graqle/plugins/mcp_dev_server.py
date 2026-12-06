@@ -6447,15 +6447,44 @@ class KogniDevServer(PerSessionStateMixin):
                     reasons=reasons,
                 )
 
+        # Provider timeout: explicit arg, else GRAQLE_RELEASE_GATE_PROVIDER_TIMEOUT,
+        # else the engine default. Invalid values fall back to the default.
+        import os as _os_gate
+
+        timeout_arg = args.get("provider_timeout_seconds")
+        if timeout_arg is None:
+            env_timeout = _os_gate.environ.get("GRAQLE_RELEASE_GATE_PROVIDER_TIMEOUT")
+            if env_timeout:
+                try:
+                    timeout_arg = float(env_timeout)
+                except ValueError:
+                    timeout_arg = None
+
         engine = ReleaseGateEngine(
             review_provider=_ReviewAdapter(),
             prediction_provider=_PredictAdapter(),
+            provider_timeout_seconds=timeout_arg,
         )
-        verdict = await engine.gate(
-            diff=diff_arg,
-            target=target_arg,
-            min_confidence=min_conf_arg,
-        )
+
+        # Honour activation.max_nodes for every graph reasoning call the gate
+        # makes (review + predict): areason() would otherwise scale it up.
+        from graqle.core.graph import ACTIVATION_NODE_CAP
+
+        cap: int | None = None
+        graph_for_cap = self._load_graph()
+        if graph_for_cap is not None:
+            configured = getattr(graph_for_cap.config.activation, "max_nodes", None)
+            if isinstance(configured, int) and not isinstance(configured, bool) and configured > 0:
+                cap = configured
+        cap_token = ACTIVATION_NODE_CAP.set(cap)
+        try:
+            verdict = await engine.gate(
+                diff=diff_arg,
+                target=target_arg,
+                min_confidence=min_conf_arg,
+            )
+        finally:
+            ACTIVATION_NODE_CAP.reset(cap_token)
         return json.dumps(verdict.to_dict())
 
     # ── G3. graq_vsce_check (VS Code Marketplace version existence) ────────

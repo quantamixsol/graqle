@@ -1,0 +1,432 @@
+COMMIT 980be5e64ea58938b2533a2e8d35dc3336631c49 DAG-PORT-01: port #364 (CR-013a hard gates, prerequisite)
+
+A	graqle/assurance/_hashing.py
+A	graqle/assurance/hard_gates.py
+M	graqle/assurance/verdict.py
+A	tests/test_assurance/hard_gates/__init__.py
+A	tests/test_assurance/hard_gates/_builders.py
+A	tests/test_assurance/hard_gates/conftest.py
+A	tests/test_assurance/hard_gates/test_fail_closed.py
+A	tests/test_assurance/hard_gates/test_guards.py
+A	tests/test_assurance/hard_gates/test_hard_gate_bypass_smoke.py
+A	tests/test_assurance/hard_gates/test_hg01.py
+A	tests/test_assurance/hard_gates/test_hg03.py
+A	tests/test_assurance/hard_gates/test_hg05.py
+A	tests/test_assurance/hard_gates/test_hg06_rbac_contract.py
+A	tests/test_assurance/hard_gates/test_hg07.py
+A	tests/test_assurance/hard_gates/test_inputs_hash.py
+A	tests/test_assurance/hard_gates/test_registry.py
+COMMIT f71a57c03694fd113e9f119dab9ca59b434ef15a DAG-PORT-01: port #366 (CR-014a metrics and baselines, prerequisite)
+
+A	graqle/assurance/causal_baselines.py
+M	graqle/calibration/methods.py
+M	graqle/calibration/metrics.py
+A	tests/test_assurance/test_causal_baselines.py
+A	tests/test_calibration/test_calibrator_version.py
+A	tests/test_calibration/test_grouped_bootstrap.py
+A	tests/test_calibration/test_metric_sources_unchanged.py
+A	tests/test_calibration/test_metrics_auroc_auprc.py
+A	tests/test_calibration/test_risk_coverage.py
+A	tests/test_calibration/test_tc_ece.py
+A	tests/test_governance/test_calibration_model_contract.py
+COMMIT c51118ba0267a8a4904310d45131b2d4e93e557f DAG-PORT-01: port #370 (CR-016a assurance ontology, prerequisite)
+
+A	graqle/ontology/assurance.py
+A	graqle/ontology/scope_resolution.py
+A	tests/test_ontology/_assurance_fixtures.py
+A	tests/test_ontology/test_assurance_bitemporal.py
+A	tests/test_ontology/test_assurance_models.py
+A	tests/test_ontology/test_assurance_registration.py
+A	tests/test_ontology/test_flag_off_byte_identical.py
+A	tests/test_ontology/test_scope_resolution.py
+COMMIT 8463b850cd530bb1a173d8ffd2a3d5cdf53177bd DAG-PORT-01: port #374 (CR-016b neo4j integrity, prerequisite; ci.yml hunk excluded, policy file)
+
+M	.env.example
+M	.importlinter
+A	graqle/assurance/integrity_keys.py
+M	graqle/assurance/settings.py
+M	graqle/connectors/neo4j.py
+A	graqle/governance/tamper_evidence/_assurance_write.py
+M	graqle/governance/tamper_evidence/kg_persist.py
+M	graqle/ontology/assurance.py
+A	graqle/ontology/assurance_config.py
+A	graqle/ontology/assurance_integrity.py
+A	graqle/ontology/assurance_migration.py
+A	graqle/ontology/assurance_ops.py
+A	scripts/ci/assurance_write_path_gate.py
+M	tests/test_assurance/test_import_direction.py
+M	tests/test_assurance/test_settings.py
+M	tests/test_ontology/_assurance_fixtures.py
+A	tests/test_ontology/_assurance_write_fixtures.py
+A	tests/test_ontology/test_assurance_neo4j_integration.py
+A	tests/test_ontology/test_assurance_write_path.py
+A	tests/test_ontology/test_assurance_write_path_guards.py
+COMMIT 90c8f94999905121536a9c3928e7325a9faae461 DAG-PORT-01: port #380 (CR-016b forward fix, prerequisite)
+
+M	graqle/connectors/neo4j.py
+M	graqle/governance/tamper_evidence/_assurance_write.py
+M	graqle/governance/tamper_evidence/kg_persist.py
+M	graqle/ontology/assurance_integrity.py
+M	graqle/ontology/assurance_migration.py
+M	tests/test_ontology/_assurance_write_fixtures.py
+M	tests/test_ontology/test_assurance_neo4j_integration.py
+M	tests/test_ontology/test_assurance_write_path.py
+M	tests/test_ontology/test_assurance_write_path_guards.py
+COMMIT 707d73b60f5207f50da2184c5248bf2ebefb38f7 DAG-PORT-01: port #398 (CR-018a provenance event)
+
+A	graqle/assurance/_provenance_limits.py
+A	graqle/assurance/provenance_event.py
+A	graqle/assurance/salt_escrow.py
+A	graqle/assurance/sequencer.py
+A	tests/test_assurance/test_provenance_event.py
+A	tests/test_assurance/test_salt_escrow.py
+A	tests/test_assurance/test_sequencer.py
+A	tests/test_assurance/test_sequencer_neo4j.py
+COMMIT 77986a0a70a803cb47125ba0e452e0c7cd82bb5b DAG-PORT-01: port #403 (CR-017a contradictions)
+
+A	graqle/assurance/conflicts.py
+M	graqle/assurance/reason_codes.py
+M	graqle/scanner/dedup/contradictions.py
+A	tests/test_assurance/_conflict_fakes.py
+A	tests/test_assurance/test_c06_newness.py
+A	tests/test_assurance/test_contradictions_persist.py
+A	tests/test_assurance/test_resolution_handlers.py
+COMMIT 941797a3a2ef3a794831035f08c27c47218681d9 DAG-PORT-01: port #402 (CR-016c PROV-O export)
+
+A	graqle/ontology/prov_export.py
+A	tests/fixtures/prov/prov-constraints-shacl.ttl
+A	tests/fixtures/prov/prov-o.ttl
+A	tests/test_ontology/test_prov_no_secret_leak.py
+A	tests/test_ontology/test_prov_roundtrip.py
+COMMIT 1ac8948058c1cc65dec574e87cc7fefa0ba7dcb3 DAG-PORT-01: port #406 (CR-017b propagation, write collision)
+
+M	graqle/assurance/conflicts.py
+A	graqle/assurance/propagation.py
+M	graqle/assurance/reason_codes.py
+A	graqle/assurance/recompute.py
+M	graqle/connectors/neo4j.py
+M	graqle/governance/tamper_evidence/kg_persist.py
+A	tests/test_assurance/_propagation_fakes.py
+M	tests/test_assurance/test_contradictions_persist.py
+A	tests/test_assurance/test_propagation.py
+A	tests/test_assurance/test_recompute_loop.py
+A	tests/test_assurance/test_write_collision.py
+A	tests/test_assurance/test_write_collision_live.py
+COMMIT 4acf103501bc38a109a6a79abd65fc49923b1053 DAG-PORT-01: port #408 (CR-014b confidence vector)
+
+A	graqle/assurance/confidence_vector.py
+A	graqle/assurance/providers/__init__.py
+A	graqle/assurance/providers/_common.py
+A	graqle/assurance/providers/context.py
+A	graqle/assurance/providers/corroboration.py
+A	graqle/assurance/providers/extraction.py
+A	graqle/assurance/providers/operational.py
+A	graqle/assurance/providers/reasoning.py
+A	graqle/assurance/providers/source.py
+A	graqle/assurance/providers/temporal.py
+M	graqle/assurance/reason_codes.py
+A	graqle/assurance/source_identity.py
+A	tests/test_assurance/_cv_fakes.py
+A	tests/test_assurance/test_confidence_vector_models.py
+A	tests/test_assurance/test_providers_determinism.py
+A	tests/test_assurance/test_source_identity_duplication.py
+COMMIT df4e7887df141ee9519717cb85fed6015f4fb339 DAG-PORT-01: port #410 (CR-014c projection)
+
+M	.env.example
+A	graqle/assurance/calibrator_registry.py
+A	graqle/assurance/cv_settings.py
+A	graqle/assurance/projection.py
+M	graqle/assurance/settings.py
+A	tests/test_assurance/_proj_fakes.py
+A	tests/test_assurance/test_projection_after_gates_only.py
+A	tests/test_assurance/test_projection_monotonicity.py
+A	tests/test_assurance/test_registry_strict.py
+A	tests/test_assurance/test_settings_reject_zero.py
+A	tests/test_assurance/test_staleness_divergence.py
+A	tests/test_assurance/test_weights_not_renormalised.py
+COMMIT c0b6072177839e993e8bdad9a950210a809e52f8 DAG-PORT-01: port #409 (CR-013c critical cap, control types)
+
+A	docs/dag/control-typology.md
+A	graqle/assurance/control_types.py
+A	graqle/assurance/critical_cap.py
+A	graqle/assurance/sensitivity.py
+M	tests/test_assurance/hard_gates/_builders.py
+A	tests/test_assurance/hard_gates/test_bench_hard_gates.py
+A	tests/test_assurance/hard_gates/test_control_types.py
+A	tests/test_assurance/hard_gates/test_critical_cap_properties.py
+A	tests/test_assurance/hard_gates/test_properties_monotone_boundary_dup.py
+A	tests/test_assurance/hard_gates/test_sensitivity_report.py
+COMMIT 7949ad514743984da8ed366852398dcc1f5dd07c DAG-PORT-01: port #412 (CR-013b HG-02, HG-04)
+
+M	graqle/assurance/hard_gates.py
+M	tests/test_assurance/hard_gates/test_fail_closed.py
+M	tests/test_assurance/hard_gates/test_hard_gate_bypass_smoke.py
+A	tests/test_assurance/hard_gates/test_hg02.py
+A	tests/test_assurance/hard_gates/test_hg04.py
+A	tests/test_assurance/hard_gates/test_interface_parity_cr017_cr018.py
+M	tests/test_assurance/hard_gates/test_registry.py
+COMMIT 412e96f8315487954b0f8450701c84a2ceb04a54 DAG-PORT-01: port #413 (CR-014d threshold study)
+
+A	docs/assurance/e2-report-schema.md
+A	graqle/assurance/threshold_study.py
+A	graqle/cli/commands/assurance.py
+M	graqle/cli/main.py
+A	tests/test_assurance/_study_fakes.py
+A	tests/test_assurance/test_report_numbers_to_artefacts.py
+A	tests/test_assurance/test_threshold_study_flag_off_imports.py
+A	tests/test_assurance/test_threshold_study_perf_and_arms.py
+A	tests/test_assurance/test_threshold_study_synthetic.py
+COMMIT c657758fb59b7937c03dafc573257483f9621f23 DAG-PORT-01: port #416 (CR-013 large-context hashing)
+
+M	graqle/assurance/_hashing.py
+M	tests/test_assurance/hard_gates/test_bench_hard_gates.py
+A	tests/test_assurance/hard_gates/test_hashing_fast_path.py
+COMMIT 7085f8e8b741b61f8703a8873e5e083783a50e6f DAG-PORT-01: port #414 (CR-015a trajectory estimators)
+
+A	graqle/assurance/estimators.py
+M	graqle/assurance/reason_codes.py
+M	graqle/assurance/settings.py
+A	graqle/assurance/trajectory.py
+A	graqle/assurance/trajectory_settings.py
+A	tests/test_assurance/_traj_fakes.py
+A	tests/test_assurance/test_causal_estimator.py
+A	tests/test_assurance/test_estimator_registry.py
+A	tests/test_assurance/test_history_view_no_future.py
+A	tests/test_assurance/test_trajectory_models.py
+COMMIT f88063433720041677bb1ee00f56d352833c656d DAG-PORT-01: port #415 (CR-018b recorder signing); graq dag rotate-key CLI excluded (needs #390 dogfood CLI, out of scope)
+
+M	.env.example
+A	graqle/assurance/_ids.py
+A	graqle/assurance/key_manifest_store.py
+A	graqle/assurance/provenance_recorder.py
+A	graqle/assurance/provenance_settings.py
+A	graqle/assurance/provenance_store.py
+A	graqle/assurance/provenance_wiring.py
+M	graqle/assurance/reason_codes.py
+M	graqle/assurance/salt_escrow.py
+M	graqle/assurance/settings.py
+A	graqle/assurance/signing.py
+M	graqle/governance/custody/ed25519_key_manifest.py
+A	tests/test_assurance/test_provenance_neo4j_live.py
+A	tests/test_assurance/test_provenance_recorder.py
+A	tests/test_assurance/test_provenance_rotation.py
+COMMIT 79c5d00ca0c616d00d8ea3e3358b4e19815c3392 DAG-PORT-01: port #417 (CR-015b gate adapter)
+
+A	graqle/assurance/adapter.py
+A	graqle/assurance/gate.py
+M	graqle/assurance/reason_codes.py
+A	graqle/assurance/routing_settings.py
+M	graqle/core/governance.py
+A	tests/test_assurance/_gate_fakes.py
+M	tests/test_assurance/hard_gates/test_guards.py
+A	tests/test_assurance/test_adapter_flag_off_golden.py
+A	tests/test_assurance/test_adapter_monotone_tightening.py
+A	tests/test_assurance/test_evaluate_fail_closed.py
+A	tests/test_assurance/test_non_execute_revokes_permission.py
+A	tests/test_assurance/test_route_table_total.py
+A	tests/test_assurance/test_routing_settings.py
+COMMIT dca2175e6eabfa1cb2c1ce33743a834e1c4af942 DAG-PORT-01: port #426 (CR-015c replan, escalation)
+
+A	graqle/assurance/escalation.py
+A	graqle/assurance/escalation_settings.py
+M	graqle/assurance/reason_codes.py
+A	graqle/assurance/replan.py
+A	graqle/assurance/replan_settings.py
+M	graqle/cli/commands/assurance.py
+M	graqle/core/rbac.py
+M	tests/test_assurance/hard_gates/test_guards.py
+A	tests/test_assurance/test_escalation_router.py
+A	tests/test_assurance/test_escalations_cli.py
+A	tests/test_assurance/test_replan_controller.py
+A	tests/test_assurance/test_replan_settings.py
+COMMIT 8fbcf519b09ce907e22afb5ca5abd0242d1e962f DAG-PORT-01: port #405 (CR-016d SHACL shapes)
+
+A	graqle/governance/shacl/assurance_validator.py
+A	graqle/ontology/shapes/__init__.py
+A	graqle/ontology/shapes/assurance.ttl
+A	tests/test_ontology/test_assurance_gate_independence.py
+A	tests/test_ontology/test_assurance_shapes.py
+A	tests/test_ontology/test_assurance_validate_benchmark.py
+A	tests/test_ontology/test_wheel_contains_shapes.py
+COMMIT c5e9aca6e269c146fae3ca72f0a5dab8138b5b5a DAG-PORT-01: port #428 (CR-015d E7 intervention runner)
+
+A	docs/assurance/e7-report-schema.md
+A	evidence/e7-pr428/E7-STUDY-CARD-2026-10-20.md
+A	evidence/e7-pr428/SHA256SUMS
+A	evidence/e7-pr428/SUMMARY.md
+A	evidence/e7-pr428/main/e7-report-run-63db454973b2.json
+A	evidence/e7-pr428/main/e7-report-run-63db454973b2.runlog
+A	evidence/e7-pr428/main/tasks.jsonl
+A	evidence/e7-pr428/sweepA/e7-report-run-63db454973b2.json
+A	evidence/e7-pr428/sweepA/e7-report-run-63db454973b2.runlog
+A	evidence/e7-pr428/sweepA/tasks.jsonl
+A	evidence/e7-pr428/sweepB/e7-report-run-63db454973b2.json
+A	evidence/e7-pr428/sweepB/e7-report-run-63db454973b2.runlog
+A	evidence/e7-pr428/sweepB/tasks.jsonl
+A	graqle/assurance/intervention_study.py
+M	graqle/cli/commands/assurance.py
+A	tests/test_assurance/test_e7_numbers_to_artefacts.py
+A	tests/test_assurance/test_intervention_study_cli.py
+A	tests/test_assurance/test_intervention_study_synthetic.py
+COMMIT b6b10a9b704392701a3d990c4dff4322ba1f6151 DAG-PORT-01: remove private E7 evidence folder and its verifier test; neutral wording in write-path test comment
+
+D	evidence/e7-pr428/E7-STUDY-CARD-2026-10-20.md
+D	evidence/e7-pr428/SHA256SUMS
+D	evidence/e7-pr428/SUMMARY.md
+D	evidence/e7-pr428/main/e7-report-run-63db454973b2.json
+D	evidence/e7-pr428/main/e7-report-run-63db454973b2.runlog
+D	evidence/e7-pr428/main/tasks.jsonl
+D	evidence/e7-pr428/sweepA/e7-report-run-63db454973b2.json
+D	evidence/e7-pr428/sweepA/e7-report-run-63db454973b2.runlog
+D	evidence/e7-pr428/sweepA/tasks.jsonl
+D	evidence/e7-pr428/sweepB/e7-report-run-63db454973b2.json
+D	evidence/e7-pr428/sweepB/e7-report-run-63db454973b2.runlog
+D	evidence/e7-pr428/sweepB/tasks.jsonl
+D	tests/test_assurance/test_e7_numbers_to_artefacts.py
+COMMIT b24661ad5cdfd411ea7e47681aa6845336383969 DAG-PORT-01: 0.87.0 version bump, CHANGELOG entry, simplified README and README_PYPI
+
+M	.agents/plugins/marketplace.json
+M	CHANGELOG.md
+M	README.md
+M	README_PYPI.md
+M	graqle/__version__.py
+M	pyproject.toml
+M	server.json
+COMMIT 530b5da5857b7de6d31a3c48e5806f840aa834fa DAG-PORT-01: fix four port test mismatches (R22 conforming trace, optional dag CLI, tree-compare guard, master reason-code test)
+
+M	tests/test_assurance/test_provenance_recorder.py
+M	tests/test_assurance/test_provenance_rotation.py
+M	tests/test_assurance/test_reason_codes.py
+M	tests/test_ontology/test_assurance_gate_independence.py
+COMMIT 8f7da83c3a5625fdce2056bb13281204f428ccb2 DAG-PORT-01: drop out-of-scope dag CLI import from main.py; bump plugin manifests to 0.87.0
+
+M	.claude-plugin/marketplace.json
+A	.pr_body_dagport.md
+M	graqle/cli/main.py
+M	plugins/claude-code/graqle/.claude-plugin/plugin.json
+M	plugins/codex/graqle/.codex-plugin/plugin.json
+COMMIT f24a6c2ea35ce9036fa362a1c4a34fcc942c2509 DAG-PORT-01: pin the simplified README in the snapshot-lock tests
+
+M	tests/test_compliance/test_readme_snapshot_lock.py
+COMMIT eae83ac9acdfdf11b48224d9e8ee17c5aaa655f6 DAG-PORT-01: reword trade-secret comments in graqle/assurance neutrally (comment-only)
+
+M	graqle/assurance/causal_baselines.py
+M	graqle/assurance/estimators.py
+M	graqle/assurance/gate.py
+M	graqle/assurance/hard_gates.py
+M	graqle/assurance/routing_settings.py
+M	graqle/assurance/settings.py
+M	graqle/assurance/trajectory.py
+M	graqle/assurance/trajectory_settings.py
+COMMIT e0192ffd272068556e8984f0d801a710c46383c6 DAG-PORT-01: read 12 numeric constants from typed model defaults; drop remaining wording flagged by ip_scan
+
+M	graqle/assurance/_provenance_limits.py
+M	graqle/assurance/cv_settings.py
+M	graqle/assurance/provenance_settings.py
+M	graqle/assurance/threshold_study.py
+M	tests/test_ontology/test_assurance_write_path.py
+COMMIT 9591cfca92f193d175bc1193f3df9b32f87a0b0c DAG-PORT-01: drop stray .pr_body_dagport.md; add test that decision_layer is absent from the wheel package tree and build config
+
+D	.pr_body_dagport.md
+COMMIT 698b7da7a0c51feb727b72dadfddb206f71deda0 DAG-PORT-01: add test that decision_layer is absent from the wheel package tree and build config
+
+A	tests/test_distribution/test_no_decision_layer_in_wheel.py
+COMMIT 8e14a6a48efd87708ae0d443d88150fe8128f6e8 DAG-PORT-01: drop CLI-bound rotate-key tests (graq dag CLI excluded by ruling R2); no permanent skips
+
+M	tests/test_assurance/test_provenance_rotation.py
+COMMIT c8b39199467cab612e9aff3ff92aa09d34ea990e DAG-PORT-01: fix missing hashlib import in neo4j connector (PR #441 B-1)
+
+M	graqle/connectors/neo4j.py
+COMMIT 8da3cd594baab8d2b854027b53070442a003ffb5 DAG-PORT-01: unit smoke test for claim_recompute_tasks token (PR #441 M-1)
+
+A	tests/test_assurance/test_claim_recompute_tasks_unit.py
+COMMIT af1b60c8a7b5bda292ab3cec0c61e3a678d6a6cb REL-090-REL: add graph decision layer (default off), switch, tests, CHANGELOG 0.90.0
+
+M	.env.example
+M	CHANGELOG.md
+A	graqle/assurance/decision_extractor.py
+A	graqle/assurance/decision_layer/__init__.py
+A	graqle/assurance/decision_layer/bridge.py
+A	graqle/assurance/decision_layer/deferral.py
+A	graqle/assurance/decision_layer/explanation.py
+A	graqle/assurance/decision_layer/schema.py
+A	graqle/assurance/decision_layer/solver.py
+A	graqle/assurance/decision_layer/verification.py
+M	graqle/assurance/gate.py
+M	graqle/assurance/reason_codes.py
+M	graqle/assurance/settings.py
+A	tests/test_assurance/test_decision_extractor.py
+A	tests/test_assurance/test_decision_layer_bridge.py
+A	tests/test_assurance/test_decision_layer_deferral.py
+A	tests/test_assurance/test_decision_layer_enumeration.py
+A	tests/test_assurance/test_decision_layer_explanation.py
+A	tests/test_assurance/test_decision_layer_schema.py
+A	tests/test_assurance/test_decision_layer_solver.py
+A	tests/test_assurance/test_decision_layer_solver_parity.py
+A	tests/test_assurance/test_decision_layer_verification.py
+COMMIT b703d3deaf861dc0e30382d80419eb0b8f908a58 REL-090-REL: fail-closed delegation depth guard in decision_layer schema validate_records, with test
+
+M	graqle/assurance/decision_layer/schema.py
+M	tests/test_assurance/test_decision_layer_schema.py
+COMMIT 0e3a9312b42cd35c660b6d120b873e13b9b94bdd REL-090-REL: CHANGELOG and README wording: layer included but OFF, how to turn on, default ON planned for 0.91 (DAG-WIRE-01)
+
+M	CHANGELOG.md
+M	README.md
+COMMIT a3cc219d48f83483bea6a070798ff3f405373d64 REL-090-REL: reason code DAG-TR-017 since-version 0.90.0; fuzz test grammar includes RT namespace
+
+M	graqle/assurance/reason_codes.py
+M	tests/test_assurance/test_reason_codes.py
+COMMIT def56899045a71f2994c320c850df53c567e8872 REL-090-REL: CHANGELOG and README: DAG_DECISION_LAYER setting not yet consumed by default gate; graph mode with no layer callable escalates (DAG-WIRE-01)
+
+M	CHANGELOG.md
+M	README.md
+COMMIT 060692138b3d20f8f4390738e47a258e4a57e8de REL-090-REL: explicit __all__ in decision_layer package, schema docstring id (reviewer minors)
+
+M	graqle/assurance/decision_layer/__init__.py
+M	graqle/assurance/decision_layer/schema.py
+COMMIT 6d3e63b44f36cb76b676c882aafa84bed52eb5f7 wip REL-090-REL: port DAG-WIRE-01 (PR 479 code and tests, decision layer default graph) into release/0.90.0-r2
+
+M	graqle/assurance/baseline.py
+M	graqle/assurance/decision_layer/bridge.py
+A	graqle/assurance/decision_layer/default_wiring.py
+M	graqle/assurance/default_provider.py
+M	graqle/assurance/settings.py
+A	tests/test_assurance/test_dag_wire_default_layer.py
+M	tests/test_assurance/test_decision_layer_bridge.py
+COMMIT 614926fbd23b00c3e3f4be7eb013026faa65ea66 wip REL-090-REL: CHANGELOG and README say decision layer ON by default, pass-through without provider, one-line opt-out (DAG-WIRE-01)
+
+M	CHANGELOG.md
+M	README.md
+COMMIT 0eb7dff47131f31653b64afa417be95f94300153 wip REL-090-REL: scrub filing language from deferral.py and two tests (reviewer M-1)
+
+M	graqle/assurance/decision_layer/deferral.py
+M	tests/test_assurance/test_decision_layer_enumeration.py
+M	tests/test_assurance/test_decision_layer_solver_parity.py
+COMMIT 6412eef9e2d229701c5819b141bce2d8f6f27d0a wip REL-090-REL: depth 199/200/201 boundary test, drop no-op assert in layer-stage test (N-2)
+
+M	tests/test_assurance/test_decision_layer_bridge.py
+M	tests/test_assurance/test_decision_layer_schema.py
+COMMIT 3a12f0ab6cecf89c4ece62c5c79031a1fd4e76a3 REL-090-REL: ship owner-signed CRL token, 0.89.0 golden evidence, measure script and golden/CRL tests
+
+A	evidence/rel-090/dag_wire_golden_0.89.0.json
+A	graqle/licensing/crl.token
+A	scripts/dag_wire_measure.py
+A	tests/test_assurance/test_dag_wire_golden.py
+A	tests/test_licensing/test_vendored_crl.py
+COMMIT ff08d261b9cf29ef5346260a687439dde08e6f87 REL-090-REL: decision_layer default back to OFF per corrected spec; tests, CHANGELOG, README agree
+
+M	CHANGELOG.md
+M	README.md
+M	graqle/assurance/settings.py
+M	tests/test_assurance/test_dag_wire_default_layer.py
+M	tests/test_assurance/test_decision_layer_bridge.py
+COMMIT bf127fab7b18f3829ba0a681cfba01f944c57d6a REL-090-REL: drop stale default-ON and private-repo wording from default_wiring header (M-1)
+
+M	graqle/assurance/decision_layer/default_wiring.py
+COMMIT 71b63a2793247b11e2f9e3bff12de0755a9c1da0 Revert "REL-090-REL: decision_layer default back to OFF per corrected spec; tests, CHANGELOG, README agree"
+
+M	CHANGELOG.md
+M	README.md
+M	graqle/assurance/settings.py
+M	tests/test_assurance/test_dag_wire_default_layer.py
+M	tests/test_assurance/test_decision_layer_bridge.py

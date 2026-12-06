@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import copy
 import logging
 from collections import defaultdict
@@ -31,6 +32,13 @@ from graqle.core.types import (
 )
 
 logger = logging.getLogger("graqle")
+
+# Hard per-context ceiling on activated nodes. When set (e.g. by the release
+# gate) areason() applies it AFTER its adaptive max_nodes scaling, so a
+# configured activation.max_nodes cannot be raised past it. None = no cap.
+ACTIVATION_NODE_CAP: contextvars.ContextVar[int | None] = contextvars.ContextVar(
+    "graqle_activation_node_cap", default=None
+)
 
 
 # ── CR-010.R6: change-based chunk rebuild ────────────────────
@@ -1974,6 +1982,10 @@ class Graqle:
                 "Large single-repo graph: capping activation max_nodes to 50"
             )
 
+        node_cap = ACTIVATION_NODE_CAP.get()
+        if node_cap is not None and self.config.activation.max_nodes > node_cap:
+            self.config.activation.max_nodes = node_cap
+
         # 0. Query reformulation query = self._reformulate_query(query, context=context)
 
         # 1. Activate subgraph
@@ -1983,6 +1995,8 @@ class Graqle:
             # Capture relevance scores for confidence calibration (Bug 18)
             if self._activator is not None and hasattr(self._activator, "last_relevance"):
                 relevance_scores = self._activator.last_relevance
+        if node_cap is not None:
+            node_ids = node_ids[:node_cap]
 
         # Filter stale node IDs from embedding cache (Bug: dangling cache refs)
         node_ids = [nid for nid in node_ids if nid in self.nodes]
