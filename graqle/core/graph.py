@@ -1968,6 +1968,9 @@ class Graqle:
             "/" in nid for nid in list(self.nodes.keys())[:100]
         )
         configured_max = self.config.activation.max_nodes
+        # Adaptive scaling and the gate node cap only apply to this call; the
+        # shared config value is restored once activation has run.
+        _saved_max_nodes = configured_max
         if is_multi_project and configured_max < 50:
             # Multi-repo graphs need more nodes for cross-cutting queries
             self.config.activation.max_nodes = max(configured_max, 50)
@@ -1990,11 +1993,14 @@ class Graqle:
 
         # 1. Activate subgraph
         relevance_scores: dict[str, float] | None = None
-        if node_ids is None:
-            node_ids = self._activate_subgraph(query, strategy)
-            # Capture relevance scores for confidence calibration (Bug 18)
-            if self._activator is not None and hasattr(self._activator, "last_relevance"):
-                relevance_scores = self._activator.last_relevance
+        try:
+            if node_ids is None:
+                node_ids = self._activate_subgraph(query, strategy)
+                # Capture relevance scores for confidence calibration (Bug 18)
+                if self._activator is not None and hasattr(self._activator, "last_relevance"):
+                    relevance_scores = self._activator.last_relevance
+        finally:
+            self.config.activation.max_nodes = _saved_max_nodes
         if node_cap is not None:
             node_ids = node_ids[:node_cap]
 

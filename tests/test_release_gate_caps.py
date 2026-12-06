@@ -89,3 +89,17 @@ def test_gate_timeout_from_env(monkeypatch):
     monkeypatch.setenv("GRAQLE_RELEASE_GATE_PROVIDER_TIMEOUT", "0.05")
     raw = asyncio.run(server._handle_release_gate({"diff": "diff --git a b", "target": "pypi"}))
     assert json.loads(raw)["verdict"] == "BLOCK"
+
+
+@pytest.mark.parametrize("cap", [None, 2])
+def test_areason_does_not_mutate_shared_max_nodes(sample_graph, cap):
+    from graqle.backends.mock import MockBackend
+
+    sample_graph.set_default_backend(MockBackend(response="Answer. Confidence: 85%"))
+    sample_graph.config.activation.max_nodes = 7
+    token = ACTIVATION_NODE_CAP.set(cap)
+    try:
+        asyncio.run(sample_graph.areason("What relates the concepts?", max_rounds=1))
+    finally:
+        ACTIVATION_NODE_CAP.reset(token)
+    assert sample_graph.config.activation.max_nodes == 7
