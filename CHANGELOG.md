@@ -67,6 +67,8 @@ All notable changes to GraQle are documented in this file.
 
 ### Fixed
 
+- The release gate reads its provider timeout from `GRAQLE_RELEASE_GATE_PROVIDER_TIMEOUT` on the CLI path (invalid values
+  fall back to the default), and no longer fails when no graph is loaded while looking up the activation node cap.
 - `Graqle.to_networkx()` no longer raises `TypeError` when an edge carries a stored property named `key`,
   `u_for_edge` or `v_for_edge`; those values are kept under `prop_key`, `prop_u_for_edge` and
   `prop_v_for_edge`. Duplicate `relationship`/`weight` properties are still dropped. (CR-DOG-03)

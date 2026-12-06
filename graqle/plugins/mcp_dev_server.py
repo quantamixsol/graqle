@@ -6471,7 +6471,10 @@ class KogniDevServer(PerSessionStateMixin):
         from graqle.core.graph import ACTIVATION_NODE_CAP
 
         cap: int | None = None
-        graph_for_cap = self._load_graph()
+        try:
+            graph_for_cap = self._load_graph()
+        except Exception:  # no loadable graph: no cap, as before
+            graph_for_cap = None
         if graph_for_cap is not None:
             configured = getattr(graph_for_cap.config.activation, "max_nodes", None)
             if isinstance(configured, int) and not isinstance(configured, bool) and configured > 0:
