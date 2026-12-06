@@ -23,9 +23,9 @@ from __future__ import annotations
 
 # -- graqle:intelligence --
 # module: graqle.assurance.decision_layer.default_wiring
-# risk: MEDIUM (start-up wiring of the default-ON layer)
+# risk: MEDIUM (start-up wiring of the decision layer)
 # dependencies: graqle.assurance.decision_layer.bridge, graqle.config.exceptions
-# constraints: private repo only; no provider auto-discovery; no defaults for rules or thresholds
+# constraints: no provider auto-discovery; no defaults for rules or thresholds
 # -- /graqle:intelligence --
 import logging
 import threading
