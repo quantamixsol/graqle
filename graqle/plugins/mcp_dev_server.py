@@ -6469,14 +6469,23 @@ class KogniDevServer(PerSessionStateMixin):
         # Honour activation.max_nodes for every graph reasoning call the gate
         # makes (review + predict): areason() would otherwise scale it up.
         from graqle.core.graph import ACTIVATION_NODE_CAP
+        from graqle.release_gate.models import SUPPORTED_TARGETS
+
+        # Bad input is rejected by the engine (WARN verdict) without any graph load.
+        input_valid = (
+            isinstance(diff_arg, str) and bool(diff_arg) and target_arg in SUPPORTED_TARGETS
+        )
 
         cap: int | None = None
-        try:
-            graph_for_cap = self._load_graph()
-        except (OSError, ValueError, RuntimeError, TimeoutError) as cap_exc:
-            # no loadable graph: no cap, as before
-            logger.debug("release gate: graph load for node cap failed: %s", cap_exc)
-            graph_for_cap = None
+        graph_for_cap = None
+        # hasattr: a server without a graph attribute has no graph, so no cap
+        if input_valid and hasattr(self, "_graph"):
+            try:
+                graph_for_cap = self._load_graph()
+            except (OSError, ValueError, RuntimeError, TimeoutError) as cap_exc:
+                # no loadable graph: no cap, as before
+                logger.debug("release gate: graph load for node cap failed: %s", cap_exc)
+                graph_for_cap = None
         if graph_for_cap is not None:
             configured = getattr(graph_for_cap.config.activation, "max_nodes", None)
             if isinstance(configured, int) and not isinstance(configured, bool) and configured > 0:
