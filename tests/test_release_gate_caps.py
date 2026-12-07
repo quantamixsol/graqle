@@ -92,9 +92,11 @@ def test_gate_timeout_from_env(monkeypatch):
 
 
 @pytest.mark.parametrize("cap", [None, 2])
-def test_areason_does_not_mutate_shared_max_nodes(sample_graph, cap):
+def test_areason_does_not_mutate_shared_max_nodes(sample_graph, cap, monkeypatch):
     from graqle.backends.mock import MockBackend
 
+    # Isolate from the community reasoning quota consumed by earlier tests in the process.
+    monkeypatch.setenv("GRAQLE_ENFORCE_CAPS", "0")
     sample_graph.set_default_backend(MockBackend(response="Answer. Confidence: 85%"))
     sample_graph.config.activation.max_nodes = 7
     token = ACTIVATION_NODE_CAP.set(cap)
