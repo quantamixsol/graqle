@@ -47,16 +47,38 @@ def test_port_digits_inside_other_numbers_are_not_refused() -> None:
     "graph:\n  connector: neo4j\n  uri: bolt://live-hub.internal:7999\n",
     "graph:\n  connector: neo4j\n  uri: ${NEO4J_URI}\n",
     "graph:\n  connector: neo4j\n  uri: bolt://localhost:76900\n",
+    "graph:\n  connector: neo4j\n  uri: bolt://localhost:7690\n",
 ])
 def test_neo4j_without_explicit_scratch_uri_is_refused(graph_block: str) -> None:
     with pytest.raises(SystemExit):
         gr.refuse_unsafe_backend(graph_block)
 
 
-def test_neo4j_on_scratch_port_and_json_backend_are_allowed() -> None:
-    gr.refuse_unsafe_backend("graph:\n  connector: neo4j\n  uri: bolt://localhost:7690\n")
+def test_json_backend_and_no_config_are_allowed() -> None:
     gr.refuse_unsafe_backend("graph:\n  connector: networkx\n")
     gr.refuse_unsafe_backend(None)
+
+
+def test_script_does_not_put_a_checkout_on_sys_path() -> None:
+    source = _PATH.read_text(encoding="utf-8")
+    assert "sys.path.insert" not in source and "sys.path.append" not in source
+
+
+def test_bridge_probe_runs_isolated_outside_the_checkout(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: dict = {}
+
+    class _Run:
+        returncode = 0
+        stdout = "False\n"
+
+    def fake_run(cmd, **kwargs):
+        seen["cmd"], seen["cwd"] = cmd, kwargs["cwd"]
+        return _Run()
+
+    monkeypatch.setattr(gr.subprocess, "run", fake_run)
+    assert gr._bridge_imported("off") is False
+    assert "-I" in seen["cmd"]
+    assert Path(seen["cwd"]).resolve() != _PATH.parents[1]
 
 
 def test_unparseable_config_is_refused() -> None:
