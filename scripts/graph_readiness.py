@@ -5,8 +5,8 @@ JSON copy only. ``--graph-copy`` is required: the copy is loaded explicitly and
 pre-set on the server, so the server never auto-discovers a graph file in the
 working directory, never connects to Neo4j, and never starts the background
 grow watcher or the S3 sync. A config that names a Neo4j backend is refused
-unless it carries an explicit URI on the scratch port 7690. Writes a JSON
-report and prints a one-line verdict. Exit code is non-zero on any failed check
+outright (no scratch Neo4j path). Imports the installed graqle, never a checkout
+on sys.path. Writes a JSON report and prints a one-line verdict. Exit code is non-zero on any failed check
 and on skipped checks unless ``--allow-skips`` is given.
 
 Usage:
@@ -30,17 +30,14 @@ import os
 import re
 import subprocess
 import sys
+import tempfile
 import time
 import uuid
 from pathlib import Path
 from typing import Any, Callable
-from urllib.parse import urlparse
 
-ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT))
-
+# No sys.path edit: the check runs against the installed graqle, never a checkout on the path.
 SHARED_NEO4J_PORT = "7687"
-SCRATCH_NEO4J_PORT = 7690
 LIVE_GRAPH_NAMES = ("graqle.json", "knowledge_graph.json", "graph.json")
 PASS, FAIL, SKIPPED = "pass", "fail", "skipped"
 _FAR_FUTURE_MTIME = 9999999999.0  # same sentinel the server uses to disable hot-reload
@@ -62,7 +59,7 @@ def _graph_section(config_text: str) -> dict[str, Any]:
 
 
 def refuse_unsafe_backend(config_text: str | None) -> None:
-    """Allowlist: a neo4j connector needs an explicit literal URI on the scratch port."""
+    """Refuse any neo4j connector: the probe runs on the scratch JSON copy only, never a database."""
     if not config_text:
         return
     try:
@@ -70,18 +67,8 @@ def refuse_unsafe_backend(config_text: str | None) -> None:
     except Exception as exc:  # noqa: BLE001 - unreadable config is refused
         raise SystemExit(f"refused: config is not parseable ({type(exc).__name__})") from exc
     connector = str(section.get("connector") or "networkx").lower()
-    if connector != "neo4j":
-        return
-    uri = section.get("uri")
-    port = None
-    if isinstance(uri, str) and "$" not in uri and "{" not in uri:
-        try:
-            port = urlparse(uri).port
-        except ValueError:
-            port = None
-    if port != SCRATCH_NEO4J_PORT:
-        raise SystemExit(
-            f"refused: neo4j backend needs an explicit literal uri on port {SCRATCH_NEO4J_PORT}")
+    if connector == "neo4j":
+        raise SystemExit("refused: neo4j connector; readiness runs on a scratch JSON copy only")
 
 
 def resolve_scratch_copy(config: str, graph_copy: str | None) -> Path:
@@ -312,8 +299,10 @@ def _bridge_imported(layer_setting: str) -> bool | None:
         "print('graqle.assurance.decision_layer.bridge' in sys.modules)"
     )
     env = {**os.environ, "GRAQLE_DAG_DECISION_LAYER": layer_setting}
-    run = subprocess.run([sys.executable, "-c", code], capture_output=True,
-                         text=True, env=env, timeout=120, check=False, cwd=str(ROOT))
+    # -I: isolated mode, so neither the cwd nor PYTHON* env puts a checkout ahead of the install
+    with tempfile.TemporaryDirectory() as empty:
+        run = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True,
+                             text=True, env=env, timeout=120, check=False, cwd=empty)
     if run.returncode != 0:
         return None
     return run.stdout.strip() == "True"
