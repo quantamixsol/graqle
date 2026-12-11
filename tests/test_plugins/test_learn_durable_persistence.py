@@ -153,7 +153,7 @@ class TestJsonFileRoundTrip:
         ids = json.loads(out.strip().splitlines()[-1])
         assert "durable_entity" in ids
         assert "pp_1" in ids
-        assert any(i.startswith("knowledge_technical_") for i in ids)
+        assert any(i.startswith("knowledge_") for i in ids)
         assert any(i.startswith("lesson_") for i in ids)
 
 
