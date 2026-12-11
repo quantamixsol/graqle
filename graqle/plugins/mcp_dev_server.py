@@ -229,59 +229,6 @@ _SHACL_GATE_ENABLED: bool = (
 _shacl_validator_singleton: "Any | None" = None
 
 
-# CR-SDK-RELAY-02: bounds for graq_review (kept below the relay's 120 s timeout).
-_REVIEW_TIMEOUT_DEFAULT_S = 100.0
-_REVIEW_MAX_CHARS_DEFAULT = 200_000
-# CR-SDK-RELAY-02-FU: Bedrock read timeout sits this far below the wrapper, and
-# reviews run on a small dedicated pool so slow workers cannot exhaust a shared one.
-_REVIEW_BEDROCK_MARGIN_S = 10.0
-_REVIEW_MAX_WORKERS_DEFAULT = 2
-_review_executor: "_cf_futures.ThreadPoolExecutor | None" = None
-_review_executor_lock = threading.Lock()
-
-
-def _review_timeout_s() -> float:
-    """Review model-call timeout in seconds (env GRAQLE_REVIEW_TIMEOUT_S)."""
-    try:
-        val = float(_os_r22.environ.get("GRAQLE_REVIEW_TIMEOUT_S", ""))
-    except ValueError:
-        return _REVIEW_TIMEOUT_DEFAULT_S
-    return val if val > 0 else _REVIEW_TIMEOUT_DEFAULT_S
-
-
-def _review_bedrock_read_timeout_s(wrapper_timeout_s: float) -> float:
-    """Bedrock read timeout strictly below the review wrapper timeout."""
-    return max(1.0, wrapper_timeout_s - _REVIEW_BEDROCK_MARGIN_S)
-
-
-def _review_max_workers() -> int:
-    """Size of the dedicated review pool (env GRAQLE_REVIEW_MAX_WORKERS)."""
-    try:
-        val = int(_os_r22.environ.get("GRAQLE_REVIEW_MAX_WORKERS", ""))
-    except ValueError:
-        return _REVIEW_MAX_WORKERS_DEFAULT
-    return val if val > 0 else _REVIEW_MAX_WORKERS_DEFAULT
-
-
-def _get_review_executor() -> "_cf_futures.ThreadPoolExecutor":
-    """Lazily create the bounded pool graq_review model calls run on."""
-    global _review_executor
-    with _review_executor_lock:
-        if _review_executor is None:
-            _review_executor = _cf_futures.ThreadPoolExecutor(
-                max_workers=_review_max_workers(),
-                thread_name_prefix="graq-review",
-            )
-        return _review_executor
-
-
-def _relay04_lease_enabled() -> bool:
-    """RELAY-04 flag (same as the hub cwd lease): off = behaviour as on master."""
-    import os as _os
-
-    return _os.environ.get("GRAQLE_HUB_CWD_LEASE", "").strip().lower() in ("1", "true", "yes", "on")
-
-
 def _learn_legacy_hash(prefix: str, *parts: str) -> str:
     """Historic un-separated concatenation (ab|c and a|bc collide). Kept for
     the entity reply checksum (relay04 golden) and for legacy dual-read."""
@@ -308,15 +255,6 @@ def _learn_resolve_checksum(
     if legacy is not None and fields_match(legacy):
         return legacy_checksum
     return new_checksum
-
-
-def _review_max_chars() -> int:
-    """Max characters of content a review accepts (env GRAQLE_REVIEW_MAX_CHARS)."""
-    try:
-        val = int(_os_r22.environ.get("GRAQLE_REVIEW_MAX_CHARS", ""))
-    except ValueError:
-        return _REVIEW_MAX_CHARS_DEFAULT
-    return val if val > 0 else _REVIEW_MAX_CHARS_DEFAULT
 
 
 def _get_shacl_validator() -> "Any | None":
