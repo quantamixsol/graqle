@@ -43,8 +43,15 @@ def _connector():
 
 
 def _wipe(conn):
+    # Fail closed: never delete on the shared 7687 DBMS, and only remove the
+    # node types these tests create (never a bare MATCH (n)).
+    if urlparse(_URI).port in (None, 7687):
+        raise RuntimeError("refusing to wipe shared 7687")
     with conn._get_driver().session(database=conn._database) as s:
-        s.run("MATCH (n) DETACH DELETE n")
+        s.run(
+            "MATCH (n:CogniNode) WHERE n.entity_type IN ['KNOWLEDGE', 'LESSON'] "
+            "DETACH DELETE n"
+        )
 
 
 @pytest.fixture()

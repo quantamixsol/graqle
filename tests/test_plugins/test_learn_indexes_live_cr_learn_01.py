@@ -8,14 +8,28 @@ missing; the explicit create method then makes the check pass.
 from __future__ import annotations
 
 import os
+import socket
+from urllib.parse import urlparse
 
 import pytest
 
 from graqle.connectors.neo4j import Neo4jConnector
 
+from tests._neo4j_skip_guard import skip_no_live_neo4j
+
 _URI = os.environ.get("GRAQLE_TEST_NEO4J_CE_URI")
 
-pytestmark = pytest.mark.skipif(not _URI, reason="GRAQLE_TEST_NEO4J_CE_URI not set")
+
+@pytest.fixture(autouse=True)
+def _scratch_only():
+    """Skip (recorded, fail-closed) unless a non-7687 scratch URI is reachable."""
+    parsed = urlparse(_URI or "")
+    if not _URI or parsed.port in (None, 7687):
+        skip_no_live_neo4j("GRAQLE_TEST_NEO4J_CE_URI unset or shared 7687")
+    try:
+        socket.create_connection((parsed.hostname, parsed.port), timeout=2).close()
+    except OSError:
+        skip_no_live_neo4j("scratch Neo4j CE not reachable")
 
 
 def _drop_learn_schema(conn):
