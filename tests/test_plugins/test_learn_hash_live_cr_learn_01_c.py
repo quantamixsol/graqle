@@ -82,8 +82,14 @@ def _run(coro):
 
 
 def _stored_ids(conn):
+    # Only the node types these tests create (and _wipe removes); the scratch DB
+    # holds unrelated nodes from other suites.
     nodes, _ = conn.load()
-    return set(nodes)
+    return {
+        nid for nid, n in nodes.items()
+        if str(n.get("type") or n.get("entity_type") or "").upper()
+        in ("KNOWLEDGE", "LESSON")
+    }
 
 
 def test_collision_pair_persists_two_nodes_and_identical_relearn_dedups(conn):
