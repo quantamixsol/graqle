@@ -3,8 +3,8 @@
 The time budget below only guards the in-memory path against a regression
 (Neo4j is mocked with a spy connector). It is NOT a real-latency claim and
 makes no statement about live Neo4j timings. The scratch-instance timing run
-is recorded in evidence/cr-learn-01/t8k_learn_timing.out.txt, measured on code
-head 568a15a3.
+for this PR is posted by the control room for the exact PR head, not recorded
+in this repository.
 """
 
 from __future__ import annotations

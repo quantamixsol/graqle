@@ -39,10 +39,13 @@ def _drop_learn_schema(conn):
 
 
 def _fresh():
+    password = os.environ.get("NEO4J_PASSWORD")
+    if not password:
+        skip_no_live_neo4j("NEO4J_PASSWORD unset")
     conn = Neo4jConnector(
         uri=_URI,
         username=os.environ.get("NEO4J_USERNAME", "neo4j"),
-        password=os.environ.get("NEO4J_PASSWORD", "scratch2026"),
+        password=password,
         database="neo4j",
     )
     _drop_learn_schema(conn)
