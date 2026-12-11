@@ -1,0 +1,72 @@
+HEAD=568a15a3 FULL=568a15a3a905158ea4fc21768996e5dc831ff78b RUN=2026-12-09T16:25:03Z scratch=bolt://localhost:7690
+TESTS=tests/test_assurance/test_provenance_neo4j_live.py tests/test_assurance/test_sequencer_neo4j.py tests/test_assurance/test_write_collision_live.py tests/test_connectors/cr_dog_04_lazy_chunks_live.output.txt tests/test_connectors/test_cr_dog_04_lazy_chunks_live.py tests/test_connectors/test_cr_dog_05_lazy_topology_live.py tests/test_connectors/test_neo4j_chunk_hash_live.py tests/test_ontology/test_assurance_neo4j_integration.py tests/test_plugins/test_learn_durable_persistence.py tests/test_plugins/test_learn_indexes_live_cr_learn_01.py 
+/home/coord/gq/gates090-44bdaae2/venv/lib/python3.10/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.10.22, pytest-9.2.0, pluggy-1.7.0 -- /home/coord/gq/gates090-44bdaae2/venv/bin/python
+hypothesis profile 'default'
+rootdir: /home/coord/gq/proof491-568a15a3/src
+configfile: pyproject.toml
+plugins: hypothesis-6.168.5, asyncio-1.5.0, xdist-3.8.0, anyio-4.16.0, env-1.7.1, cov-7.1.0, mock-3.17.0
+asyncio: mode=auto, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 55 items
+
+tests/test_assurance/test_provenance_neo4j_live.py::test_chain_is_stored_linked_and_escrowed PASSED [  1%]
+tests/test_assurance/test_provenance_neo4j_live.py::test_duplicate_slot_fails_closed_on_the_uniqueness_constraint PASSED [  3%]
+tests/test_assurance/test_provenance_neo4j_live.py::test_duplicate_escrow_is_refused PASSED [  5%]
+tests/test_assurance/test_sequencer_neo4j.py::test_schema_helper_is_idempotent_and_creates_the_constraints PASSED [  7%]
+tests/test_assurance/test_sequencer_neo4j.py::test_genesis_and_walk PASSED [  9%]
+tests/test_assurance/test_sequencer_neo4j.py::test_skip_is_refused_before_any_write PASSED [ 10%]
+tests/test_assurance/test_sequencer_neo4j.py::test_second_genesis_loses_the_race PASSED [ 12%]
+tests/test_assurance/test_sequencer_neo4j.py::test_fork_on_a_used_previous_hash_is_refused PASSED [ 14%]
+tests/test_assurance/test_sequencer_neo4j.py::test_unique_trajectory_sequence_constraint_is_the_store_backstop PASSED [ 16%]
+tests/test_assurance/test_sequencer_neo4j.py::test_64_concurrent_recorders_one_chain PASSED [ 18%]
+tests/test_assurance/test_write_collision_live.py::test_ac7_two_concurrent_writers_exactly_one_commits_and_the_loser_changes_nothing PASSED [ 20%]
+tests/test_assurance/test_write_collision_live.py::test_ac7_retry_with_a_replanner_succeeds_after_the_collision PASSED [ 21%]
+tests/test_assurance/test_write_collision_live.py::test_ac8_persisting_the_same_mutation_twice_replays_with_zero_writes PASSED [ 23%]
+tests/test_assurance/test_write_collision_live.py::test_a_missing_edge_endpoint_rolls_back_event_and_node_writes PASSED [ 25%]
+tests/test_assurance/test_write_collision_live.py::test_two_workers_never_claim_the_same_recompute_task PASSED [ 27%]
+tests/test_assurance/test_write_collision_live.py::test_task_state_update_and_unknown_task PASSED [ 29%]
+tests/test_assurance/test_write_collision_live.py::test_backfill_sets_a_missing_sequence_to_zero PASSED [ 30%]
+tests/test_connectors/test_cr_dog_04_lazy_chunks_live.py::TestLoadChunksForNodesLive::test_filters_to_requested_nodes_via_a_real_cypher_round_trip PASSED [ 32%]
+tests/test_connectors/test_cr_dog_04_lazy_chunks_live.py::TestLoadChunksForNodesLive::test_empty_node_ids_does_not_touch_the_database PASSED [ 34%]
+tests/test_connectors/test_cr_dog_04_lazy_chunks_live.py::TestLoadChunksForNodesLive::test_unknown_node_id_returns_empty_mapping_from_a_live_miss PASSED [ 36%]
+tests/test_connectors/test_cr_dog_05_lazy_topology_live.py::test_flag_off_load_keeps_embeddings PASSED [ 38%]
+tests/test_connectors/test_cr_dog_05_lazy_topology_live.py::test_flag_on_load_strips_embeddings_and_keeps_other_properties PASSED [ 40%]
+tests/test_connectors/test_cr_dog_05_lazy_topology_live.py::test_load_embeddings_for_nodes_filters_server_side PASSED [ 41%]
+tests/test_connectors/test_cr_dog_05_lazy_topology_live.py::test_load_embeddings_for_nodes_empty_and_unknown PASSED [ 43%]
+tests/test_connectors/test_neo4j_chunk_hash_live.py::TestChunkHashSkipLive::test_one_line_change_in_large_file_reembeds_only_that_chunk PASSED [ 45%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_chain_writes_and_verifies_clean PASSED [ 47%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_re_persisting_the_same_ops_is_a_no_op PASSED [ 49%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_01_duplicate_version_is_rejected_by_the_db PASSED [ 50%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_02_fan_in_supersedes_is_rejected PASSED [ 52%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_03_fan_out_supersedes_is_rejected PASSED [ 54%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_04_corrects_fork_is_rejected_in_both_directions PASSED [ 56%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_05_two_node_cycle_is_rejected_by_rule_d PASSED [ 58%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_06_mixed_kind_cycle_is_rejected_by_rule_d PASSED [ 60%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_07_missing_canonical_id_is_rejected PASSED [ 61%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_08_concurrent_race_commits_exactly_one PASSED [ 63%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_09a_sdk_refuses_to_change_a_write_once_field PASSED [ 65%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_09b_raw_set_is_not_refused_on_ce_but_is_detected PASSED [ 67%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_10_edge_delete_and_recreate_is_detected PASSED [ 69%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_raw_cycle_is_detected_as_an_ordering_violation PASSED [ 70%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_b1_set_if_absent_does_not_launder_a_tampered_non_participant PASSED [ 72%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_b2_create_edge_refuses_an_endpoint_whose_digest_is_unverified PASSED [ 74%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_b4i_removing_assurance_type_does_not_remove_the_node_from_the_check PASSED [ 76%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_b4ii_relabelling_an_sdk_supersedes_edge_is_detected PASSED [ 78%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_key_rotation_resigns_in_one_batch_and_old_digests_are_not_tampering PASSED [ 80%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_key_rotation_refuses_to_launder_a_tampered_node PASSED [ 81%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_ac8_save_round_trips_a_kind_edge_and_leaves_plain_edges_alone PASSED [ 83%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_b3_rollback_refuses_the_whole_batch_when_a_migrated_node_is_tampered PASSED [ 85%]
+tests/test_ontology/test_assurance_neo4j_integration.py::test_ac6_ac7_migration_plan_apply_reapply_rollback PASSED [ 87%]
+tests/test_plugins/test_learn_durable_persistence.py::TestNoDurablePath::test_every_mode_reports_not_recorded[None] PASSED [ 89%]
+tests/test_plugins/test_learn_durable_persistence.py::TestNoDurablePath::test_every_mode_reports_not_recorded[neo4j://bolt://localhost:7690] PASSED [ 90%]
+tests/test_plugins/test_learn_durable_persistence.py::TestBackendWriteThrough::test_every_mode_recorded_via_connector PASSED [ 92%]
+tests/test_plugins/test_learn_durable_persistence.py::TestBackendWriteThrough::test_connector_failure_is_not_recorded PASSED [ 94%]
+tests/test_plugins/test_learn_durable_persistence.py::TestJsonFileRoundTrip::test_learn_survives_reload_in_new_process PASSED [ 96%]
+tests/test_plugins/test_learn_durable_persistence.py::TestNeo4jScratchRoundTrip::test_learn_survives_reload_in_new_process PASSED [ 98%]
+tests/test_plugins/test_learn_indexes_live_cr_learn_01.py::test_check_does_not_create_then_explicit_command_creates PASSED [100%]
+
+======================== 55 passed in 102.46s (0:01:42) ========================

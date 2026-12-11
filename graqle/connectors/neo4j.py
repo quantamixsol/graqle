@@ -552,6 +552,15 @@ class Neo4jConnector(BaseConnector):
                         continue
                     if isinstance(v, (str, int, float, bool)):
                         row[k] = v
+                    elif (
+                        isinstance(v, (list, tuple))
+                        and v
+                        and all(isinstance(i, str) for i in v)
+                    ):
+                        # CR-LEARN-01: homogeneous string lists (lesson tags)
+                        # are a native Neo4j property type; they used to be
+                        # dropped silently on persist.
+                        row[k] = list(v)
             node_rows.append(row)
 
         # Prepare edge data
@@ -865,6 +874,77 @@ class Neo4jConnector(BaseConnector):
         # so flag off issues exactly the statements above (AC-1).
         if os.environ.get(ENV_FLAG, "").strip().lower() in _FLAG_TRUTHY:
             self.create_assurance_schema()
+
+    # CR-LEARN-01 item 4: statements the learn write path relies on. The id
+    # uniqueness constraint backs the ``MERGE (n:CogniNode {id: ...})`` in
+    # ``save()``; the entity_type index backs lessons/preflight lookups.
+    LEARN_INDEX_STATEMENTS: tuple[str, ...] = (
+        "CREATE CONSTRAINT cogninode_id IF NOT EXISTS "
+        "FOR (n:CogniNode) REQUIRE n.id IS UNIQUE",
+        "CREATE INDEX cogninode_entity_type IF NOT EXISTS "
+        "FOR (n:CogniNode) ON (n.entity_type)",
+    )
+
+    def create_learn_indexes(self) -> None:
+        """Explicitly create the learn-path constraint and index (idempotent).
+
+        Schema DDL never runs on the learn path; it runs only from this method,
+        reached through ``graq neo4j-learn-indexes``. Raises on failure.
+        """
+        driver = self._get_driver()
+        with driver.session(database=self._database) as session:
+            for stmt in self.LEARN_INDEX_STATEMENTS:
+                session.run(stmt)
+        self._learn_indexes_ready = True
+
+    def ensure_learn_indexes(self) -> bool:
+        """Check (read-only) that the learn-path indexes exist; never create.
+
+        Issues only ``SHOW CONSTRAINTS`` / ``SHOW INDEXES``. Returns True when
+        both the CogniNode ``id`` uniqueness constraint and a CogniNode
+        ``entity_type`` index exist (cached once true), False when one is
+        missing or the check could not run. A missing index logs one warning
+        naming the explicit command; it never raises and never blocks a learn.
+        """
+        if getattr(self, "_learn_indexes_ready", False):
+            return True
+        try:
+            driver = self._get_driver()
+            with driver.session(database=self._database) as session:
+                constraints = list(session.run(
+                    "SHOW CONSTRAINTS YIELD labelsOrTypes, properties, type"
+                ))
+                indexes = list(session.run(
+                    "SHOW INDEXES YIELD labelsOrTypes, properties"
+                ))
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(
+                "ensure_learn_indexes check failed (%s); learn writes continue",
+                type(exc).__name__,
+            )
+            return False
+
+        def _on(rec: Any, prop: str) -> bool:
+            return list(rec["labelsOrTypes"] or []) == ["CogniNode"] and list(
+                rec["properties"] or []
+            ) == [prop]
+
+        has_id = any(
+            _on(r, "id") and "UNIQUE" in str(r["type"]).upper() for r in constraints
+        )
+        has_type = any(_on(r, "entity_type") for r in indexes)
+        if has_id and has_type:
+            self._learn_indexes_ready = True
+            return True
+        if not getattr(self, "_learn_indexes_warned", False):
+            self._learn_indexes_warned = True
+            missing = [n for n, ok in (("id constraint", has_id), ("entity_type index", has_type)) if not ok]
+            logger.warning(
+                "CogniNode %s missing; learn writes are unindexed. "
+                "Run 'graq neo4j-learn-indexes' to create them.",
+                " and ".join(missing),
+            )
+        return False
 
     # --- DAG-2026 CR-016 PR-016b: assurance schema, labels and reads ---
 

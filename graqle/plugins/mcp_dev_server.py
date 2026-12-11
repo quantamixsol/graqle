@@ -41,6 +41,7 @@ from __future__ import annotations
 
 import asyncio
 import contextvars
+import hashlib
 import json
 from copy import deepcopy
 import logging
@@ -227,6 +228,75 @@ _SHACL_GATE_ENABLED: bool = (
 _shacl_validator_singleton: "Any | None" = None
 
 
+# CR-SDK-RELAY-02: bounds for graq_review (kept below the relay's 120 s timeout).
+_REVIEW_TIMEOUT_DEFAULT_S = 100.0
+_REVIEW_MAX_CHARS_DEFAULT = 200_000
+# CR-SDK-RELAY-02-FU: Bedrock read timeout sits this far below the wrapper, and
+# reviews run on a small dedicated pool so slow workers cannot exhaust a shared one.
+_REVIEW_BEDROCK_MARGIN_S = 10.0
+_REVIEW_MAX_WORKERS_DEFAULT = 2
+_review_executor: "_cf_futures.ThreadPoolExecutor | None" = None
+_review_executor_lock = threading.Lock()
+
+
+def _review_timeout_s() -> float:
+    """Review model-call timeout in seconds (env GRAQLE_REVIEW_TIMEOUT_S)."""
+    try:
+        val = float(_os_r22.environ.get("GRAQLE_REVIEW_TIMEOUT_S", ""))
+    except ValueError:
+        return _REVIEW_TIMEOUT_DEFAULT_S
+    return val if val > 0 else _REVIEW_TIMEOUT_DEFAULT_S
+
+
+def _review_bedrock_read_timeout_s(wrapper_timeout_s: float) -> float:
+    """Bedrock read timeout strictly below the review wrapper timeout."""
+    return max(1.0, wrapper_timeout_s - _REVIEW_BEDROCK_MARGIN_S)
+
+
+def _review_max_workers() -> int:
+    """Size of the dedicated review pool (env GRAQLE_REVIEW_MAX_WORKERS)."""
+    try:
+        val = int(_os_r22.environ.get("GRAQLE_REVIEW_MAX_WORKERS", ""))
+    except ValueError:
+        return _REVIEW_MAX_WORKERS_DEFAULT
+    return val if val > 0 else _REVIEW_MAX_WORKERS_DEFAULT
+
+
+def _get_review_executor() -> "_cf_futures.ThreadPoolExecutor":
+    """Lazily create the bounded pool graq_review model calls run on."""
+    global _review_executor
+    with _review_executor_lock:
+        if _review_executor is None:
+            _review_executor = _cf_futures.ThreadPoolExecutor(
+                max_workers=_review_max_workers(),
+                thread_name_prefix="graq-review",
+            )
+        return _review_executor
+
+
+def _relay04_lease_enabled() -> bool:
+    """RELAY-04 flag (same as the hub cwd lease): off = behaviour as on master."""
+    import os as _os
+
+    return _os.environ.get("GRAQLE_HUB_CWD_LEASE", "").strip().lower() in ("1", "true", "yes", "on")
+
+
+def _learn_content_hash(prefix: str, *parts: str) -> str:
+    """CR-LEARN-01 content hash: the historic un-separated concatenation, so
+    already stored node ids and the relay04 golden are unchanged. The field
+    boundary collision (ab|c vs a|bc) is out of scope here (CR-LEARN-01-B)."""
+    return hashlib.sha256("".join((prefix, *parts)).encode("utf-8")).hexdigest()
+
+
+def _review_max_chars() -> int:
+    """Max characters of content a review accepts (env GRAQLE_REVIEW_MAX_CHARS)."""
+    try:
+        val = int(_os_r22.environ.get("GRAQLE_REVIEW_MAX_CHARS", ""))
+    except ValueError:
+        return _REVIEW_MAX_CHARS_DEFAULT
+    return val if val > 0 else _REVIEW_MAX_CHARS_DEFAULT
+
+
 def _get_shacl_validator() -> "Any | None":
     """Return a cached ShaclValidator, or None if unavailable."""
     global _shacl_validator_singleton
@@ -321,6 +391,9 @@ _LESSON_ENTITY_TYPES = frozenset({
     "LESSON", "MISTAKE", "SAFETY", "ADR", "DECISION",
     "REQUIREMENT", "PROCEDURE", "DEFINITION",
 })
+
+#: CR-LEARN-01: closed severity enum for taught lessons.
+_LESSON_SEVERITIES = frozenset({"CRITICAL", "HIGH", "MEDIUM", "LOW"})
 
 _MAX_BFS_DEPTH = 3
 _MAX_RESULTS = 50
@@ -695,6 +768,11 @@ TOOL_DEFINITIONS: list[dict[str, Any]] = [
                 "domain": {
                     "type": "string",
                     "description": "[knowledge mode] Domain: brand, copy, product, market, technical",
+                },
+                "severity": {
+                    "type": "string",
+                    "enum": ["CRITICAL", "HIGH", "MEDIUM", "LOW"],
+                    "description": "[knowledge mode] Lesson severity; knowledge with a severity surfaces in graq_lessons / preflight",
                 },
                 "tags": {
                     "type": "array",
@@ -7285,9 +7363,25 @@ class KogniDevServer(PerSessionStateMixin):
         create_lesson = bool(args.get("create_lesson", True))
         orphan_targets_skipped: list[str] = []
 
+        # CR-LEARN-01 item 5: explicit severity, closed enum. Validated before
+        # any graph mutation so a rejected call leaves edge weights untouched.
+        _validated_severity = "HIGH" if outcome == "failure" else "MEDIUM"
+        _sev_arg = args.get("severity")
+        if _sev_arg is not None:
+            _validated_severity = str(_sev_arg).upper()
+            if _validated_severity not in _LESSON_SEVERITIES:
+                return json.dumps({
+                    "recorded": False, "mode": "outcome",
+                    "error_code": "INVALID_SEVERITY",
+                    "message": f"severity must be one of {sorted(_LESSON_SEVERITIES)}",
+                })
+
         graph = self._load_graph()
         updates: list[dict[str, Any]] = []
         lesson_node_id: str | None = None
+        lesson_checksum: str | None = None
+        lesson_committed_at: str | None = None
+        _lesson_preexisted = False
 
         if graph is not None:
             weight_delta = {
@@ -7322,8 +7416,12 @@ class KogniDevServer(PerSessionStateMixin):
                 from graqle.core.node import CogniNode
 
                 ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
-                lesson_node_id = f"lesson_{ts}"
-                severity = "HIGH" if outcome == "failure" else "MEDIUM"
+                # CR-LEARN-01 item 1: content-addressed id, no timestamp.
+                lesson_checksum = _learn_content_hash("LESSON", action, lesson_text)
+                lesson_node_id = f"lesson_{lesson_checksum}"
+                lesson_committed_at = ts
+                severity = _validated_severity
+                _lesson_preexisted = lesson_node_id in graph.nodes
 
                 lesson_node = CogniNode(
                     id=lesson_node_id,
@@ -7375,6 +7473,8 @@ class KogniDevServer(PerSessionStateMixin):
                         edge_ids=touched_edges,
                     )
                 except Exception as _be_exc:  # noqa: BLE001
+                    if lesson_node_id and not _lesson_preexisted:
+                        self._rollback_knowledge_node(graph, lesson_node_id)
                     return json.dumps({
                         "recorded": False, "mode": "outcome",
                         "error_code": "SAVE_FAILED",
@@ -7388,6 +7488,8 @@ class KogniDevServer(PerSessionStateMixin):
             # CR-008: coerce legacy 2-tuple mocks before reading .recorded.
             _save_result = self._coerce_save_result(self._save_graph(graph))
             if not _save_result.recorded:
+                if lesson_node_id and not _lesson_preexisted:
+                    self._rollback_knowledge_node(graph, lesson_node_id)
                 return json.dumps(
                     self._learn_response_for_save_failure(_save_result, "mode", "outcome")
                 )
@@ -7399,13 +7501,22 @@ class KogniDevServer(PerSessionStateMixin):
             _persistence = (
                 "neo4j" if _backend_persisted else _save_result.status.value
             )
+            _persisted = bool(
+                _backend_persisted or _save_result.status is SaveStatus.OK
+            )
         else:
             _retries = 0
             _persistence = "SKIPPED"
+            _persisted = False
 
+        # CR-LEARN-01 item 3: write-through reply.
         return json.dumps({
             "recorded": True,
             "mode": "outcome",
+            "node_id": lesson_node_id,
+            "checksum": lesson_checksum,
+            "committed_at": lesson_committed_at,
+            "persisted": _persisted,
             "action": action,
             "outcome": outcome,
             "components": components,
@@ -7432,6 +7543,7 @@ class KogniDevServer(PerSessionStateMixin):
         if graph is None:
             return json.dumps({"error": "No graph loaded."})
 
+        _entity_previous = graph.nodes.get(entity_id)
         graph.add_node_simple(
             entity_id,
             label=entity_id.replace("_", " ").title(),
@@ -7453,7 +7565,7 @@ class KogniDevServer(PerSessionStateMixin):
 
         auto_edges = 0
         if hasattr(graph, "auto_connect"):
-            auto_edges = graph.auto_connect([entity_id])
+            auto_edges = self._learn_auto_connect(graph, [entity_id])
 
         # v0.63.1 (Bug B): persist the new entity node + its edges through to
         # Neo4j when backend-backed (add_node_simple is in-memory only).
@@ -7468,6 +7580,7 @@ class KogniDevServer(PerSessionStateMixin):
                     graph, node_ids=[entity_id], edge_ids=_ent_edges
                 )
             except Exception as _be_exc:  # noqa: BLE001
+                self._rollback_knowledge_node(graph, entity_id, _entity_previous)
                 return json.dumps({
                     "recorded": False, "mode": "entity",
                     "error_code": "SAVE_FAILED",
@@ -7479,17 +7592,28 @@ class KogniDevServer(PerSessionStateMixin):
         # CR-008: coerce legacy 2-tuple mocks before reading .recorded.
         _save_result = self._coerce_save_result(self._save_graph(graph))
         if not _save_result.recorded:
+            self._rollback_knowledge_node(graph, entity_id, _entity_previous)
             return json.dumps(
                 self._learn_response_for_save_failure(_save_result, "mode", "entity")
             )
         if not self._learn_is_durable(_save_result, _backend_persisted):
+            self._rollback_knowledge_node(graph, entity_id, _entity_previous)
             return json.dumps(
                 self._learn_response_for_no_durable_backend("mode", "entity")
             )
 
+        # CR-LEARN-01 item 3: write-through reply.
         return json.dumps({
             "recorded": True,
             "mode": "entity",
+            "node_id": entity_id,
+            "checksum": _learn_content_hash(
+                entity_type.upper(), entity_id, description
+            ),
+            "committed_at": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S"),
+            "persisted": bool(
+                _backend_persisted or _save_result.status is SaveStatus.OK
+            ),
             "entity_id": entity_id,
             "entity_type": entity_type.upper(),
             "description": description[:100],
@@ -7515,26 +7639,77 @@ class KogniDevServer(PerSessionStateMixin):
         if graph is None:
             return json.dumps({"error": "No graph loaded."})
 
-        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
-        node_id = f"knowledge_{domain}_{ts}"
+        # CR-LEARN-01 item 5: closed severity enum, enforced at write time.
+        severity = args.get("severity")
+        if severity is not None:
+            severity = str(severity).upper()
+            if severity not in _LESSON_SEVERITIES:
+                return json.dumps({
+                    "recorded": False, "mode": "knowledge",
+                    "error_code": "INVALID_SEVERITY",
+                    "message": f"severity must be one of {sorted(_LESSON_SEVERITIES)}",
+                })
+        # CR-LEARN-01 item 2: tags are a list of strings.
+        if isinstance(tags, str):
+            tags = [tags]
+        if not isinstance(tags, (list, tuple)) or not all(isinstance(t, str) for t in tags):
+            return json.dumps({
+                "recorded": False, "mode": "knowledge",
+                "error_code": "INVALID_TAGS",
+                "message": "tags must be a list of strings.",
+            })
+        tags = list(tags)
+        # Fail closed: a non-string domain would hash to an unstable id.
+        if not isinstance(domain, str) or not domain:
+            return json.dumps({
+                "recorded": False, "mode": "knowledge",
+                "error_code": "INVALID_DOMAIN",
+                "message": "domain must be a non-empty string.",
+            })
 
+        # CR-LEARN-01 item 1: content-addressed id, no timestamp, no truncation.
+        # Re-learning the same lesson is a no-op returning the existing id.
+        checksum = _learn_content_hash("KNOWLEDGE", domain, description)
+        node_id = f"knowledge_{checksum}"
+        existing = graph.nodes.get(node_id)
+        if existing is not None:
+            # A node only stays in memory when its save succeeded: failed
+            # saves below roll the node back, so a retry is never deduplicated
+            # against an unsaved node.
+            return json.dumps({
+                "recorded": True,
+                "mode": "knowledge",
+                "node_id": node_id,
+                "checksum": checksum,
+                "committed_at": existing.properties.get("created"),
+                # Real state: only ids this server saved durably report True.
+                "persisted": node_id in getattr(self, "_learn_persisted_ids", ()),
+                "deduplicated": True,
+                "domain": domain,
+                "tags": existing.properties.get("tags", []),
+            })
+
+        ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
+        node_props: dict[str, Any] = {
+            "source": "graq_learn_knowledge",
+            "domain": domain,
+            "tags": tags,
+            "created": ts,
+            "manual": True,
+        }
+        if severity is not None:
+            node_props["severity"] = severity
         graph.add_node_simple(
             node_id,
             label=description[:80],
             entity_type="KNOWLEDGE",
             description=description,
-            properties={
-                "source": "graq_learn_knowledge",
-                "domain": domain,
-                "tags": tags,
-                "created": ts,
-                "manual": True,
-            },
+            properties=node_props,
         )
 
         auto_edges = 0
         if hasattr(graph, "auto_connect"):
-            auto_edges = graph.auto_connect([node_id])
+            auto_edges = self._learn_auto_connect(graph, [node_id])
 
         # v0.63.1 (Bug B): persist the new knowledge node + its edges through
         # to Neo4j when backend-backed (add_node_simple is in-memory only).
@@ -7549,6 +7724,7 @@ class KogniDevServer(PerSessionStateMixin):
                     graph, node_ids=[node_id], edge_ids=_kn_edges
                 )
             except Exception as _be_exc:  # noqa: BLE001
+                self._rollback_knowledge_node(graph, node_id)
                 return json.dumps({
                     "recorded": False, "mode": "knowledge",
                     "error_code": "SAVE_FAILED",
@@ -7562,26 +7738,88 @@ class KogniDevServer(PerSessionStateMixin):
         # CR-008: coerce legacy 2-tuple mocks before reading .recorded.
         _save_result = self._coerce_save_result(self._save_graph(graph))
         if not _save_result.recorded:
+            self._rollback_knowledge_node(graph, node_id)
             return json.dumps(
                 self._learn_response_for_save_failure(_save_result, "mode", "knowledge")
             )
         if not self._learn_is_durable(_save_result, _backend_persisted):
+            self._rollback_knowledge_node(graph, node_id)
             return json.dumps(
                 self._learn_response_for_no_durable_backend("mode", "knowledge")
             )
+        if not hasattr(self, "_learn_persisted_ids"):
+            self._learn_persisted_ids = set()
+        self._learn_persisted_ids.add(node_id)
 
         return json.dumps({
             "recorded": True,
             "mode": "knowledge",
             "node_id": node_id,
+            "checksum": checksum,
+            "committed_at": ts,
+            "persisted": bool(
+                _backend_persisted or _save_result.status is SaveStatus.OK
+            ),
             "domain": domain,
             "description": description[:100],
             "tags": tags,
+            "severity": severity,
             "auto_edges": auto_edges,
             "total_nodes": len(graph.nodes),
             "retry_attempts": _save_result.retries,
             "persistence": "neo4j" if _backend_persisted else _save_result.status.value,
         })
+
+    @staticmethod
+    def _learn_auto_connect(graph: Any, node_ids: list[str]) -> int:
+        """CR-LEARN-01 item 4: edge discovery for a learn, without embeddings.
+
+        The default semantic method embeds every candidate node that has no
+        cached vector (a network or model call per node). A learn uses the
+        keyword method: no model or network call, and only edges touching the
+        new node are added.
+        """
+        semantic = getattr(graph, "semantic_auto_connect", None)
+        if callable(semantic):
+            return semantic(node_ids, method="keyword")
+        if hasattr(graph, "auto_connect"):
+            return graph.auto_connect(node_ids)
+        return 0
+
+    @staticmethod
+    def _rollback_knowledge_node(
+        graph: Any, node_id: str, previous: Any = None
+    ) -> None:
+        """CR-LEARN-01: undo a learn whose save failed (fail closed).
+
+        Keeps the in-memory graph consistent with what was persisted so a
+        retry is re-attempted instead of being deduplicated as a no-op.
+        Edges added by the failed learn are removed from ``graph.edges`` and
+        from the neighbours' edge-id lists (no stale ids). When ``previous``
+        (the node object that existed before the learn) is given, it is
+        restored together with the edges it already owned; otherwise the
+        node is dropped.
+        """
+        kept: set[str] = set()
+        if previous is not None:
+            kept = {*previous.incoming_edges, *previous.outgoing_edges}
+        stale = [
+            e for e in graph.edges.values()
+            if (e.source_id == node_id or e.target_id == node_id)
+            and e.id not in kept
+        ]
+        for edge in stale:
+            graph.edges.pop(edge.id, None)
+            src = graph.nodes.get(edge.source_id)
+            if src is not None:
+                src.outgoing_edges[:] = [x for x in src.outgoing_edges if x != edge.id]
+            tgt = graph.nodes.get(edge.target_id)
+            if tgt is not None:
+                tgt.incoming_edges[:] = [x for x in tgt.incoming_edges if x != edge.id]
+        if previous is not None:
+            graph.nodes[node_id] = previous
+        else:
+            graph.nodes.pop(node_id, None)
 
     async def _handle_reload(self, args: dict[str, Any]) -> str:
         """Force-reload the knowledge graph, config, and backend from disk."""
@@ -8269,10 +8507,15 @@ class KogniDevServer(PerSessionStateMixin):
 
         results: list[dict[str, Any]] = []
         for node in graph.nodes.values():
-            if node.entity_type.upper() not in _LESSON_ENTITY_TYPES:
+            _etype = node.entity_type.upper()
+            # CR-LEARN-01 item 5: taught KNOWLEDGE nodes surface only when
+            # they carry an explicit severity (facts without one stay out).
+            if _etype not in _LESSON_ENTITY_TYPES and not (
+                _etype == "KNOWLEDGE" and node.properties.get("severity")
+            ):
                 continue
 
-            severity = node.properties.get("severity", "MEDIUM").upper()
+            severity = str(node.properties.get("severity", "MEDIUM")).upper()
             sev_rank = severity_order.get(severity, 2)
             if sev_rank > filter_threshold:
                 continue
@@ -12416,6 +12659,11 @@ class KogniDevServer(PerSessionStateMixin):
                 }
 
             if raw_nodes or raw_edges:
+                # CR-LEARN-01 item 4: index precondition (id / entity_type)
+                # before the node-only write; no-op after the first call.
+                _ensure = getattr(connector, "ensure_learn_indexes", None)
+                if callable(_ensure):
+                    _ensure()
                 connector.save(raw_nodes, raw_edges)
             logger.info(
                 "graq_learn persisted to Neo4j: %d node(s), %d edge(s)",

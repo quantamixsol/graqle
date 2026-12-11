@@ -1,0 +1,52 @@
+"""CR-LEARN-01 B-7 live proof on the scratch Neo4j CE instance.
+
+Runs only when GRAQLE_TEST_NEO4J_CE_URI is set (scratch DBMS, never the shared
+one). Proves: the learn-path check issues no DDL and warns when the schema is
+missing; the explicit create method then makes the check pass.
+"""
+
+from __future__ import annotations
+
+import os
+
+import pytest
+
+from graqle.connectors.neo4j import Neo4jConnector
+
+_URI = os.environ.get("GRAQLE_TEST_NEO4J_CE_URI")
+
+pytestmark = pytest.mark.skipif(not _URI, reason="GRAQLE_TEST_NEO4J_CE_URI not set")
+
+
+def _drop_learn_schema(conn):
+    with conn._get_driver().session(database=conn._database) as s:
+        s.run("DROP CONSTRAINT cogninode_id IF EXISTS")
+        s.run("DROP INDEX cogninode_entity_type IF EXISTS")
+
+
+def _fresh():
+    conn = Neo4jConnector(
+        uri=_URI,
+        username=os.environ.get("NEO4J_USERNAME", "neo4j"),
+        password=os.environ.get("NEO4J_PASSWORD", "scratch2026"),
+        database="neo4j",
+    )
+    _drop_learn_schema(conn)
+    return conn
+
+
+def test_check_does_not_create_then_explicit_command_creates(caplog):
+    conn = _fresh()
+    try:
+        with caplog.at_level("WARNING"):
+            assert conn.ensure_learn_indexes() is False
+        assert any("neo4j-learn-indexes" in r.getMessage() for r in caplog.records)
+        # The check must not have created anything.
+        assert conn.ensure_learn_indexes() is False
+
+        conn.create_learn_indexes()
+        conn._learn_indexes_ready = False
+        assert conn.ensure_learn_indexes() is True
+    finally:
+        _drop_learn_schema(conn)
+        conn.close()

@@ -56,7 +56,7 @@ from graqle.cli.commands.auto import auto_command
 from graqle.cli.commands.compliance import compliance_app
 from graqle.cli.commands.attest import attest_app
 from graqle.cli.commands.pct import pct_app
-from graqle.cli.commands.neo4j_import import neo4j_import_cmd
+from graqle.cli.commands.neo4j_import import neo4j_import_cmd, neo4j_learn_indexes_cmd
 from graqle.cli.commands.assurance import assurance_app
 from graqle.assurance.settings import is_dag_enabled
 from graqle.cli.commands.govern_serve import govern_app
@@ -146,6 +146,7 @@ app.add_typer(compliance_app, name="compliance")
 app.add_typer(pct_app, name="pct")
 app.add_typer(attest_app, name="attest")
 app.command(name="neo4j-import")(neo4j_import_cmd)
+app.command(name="neo4j-learn-indexes")(neo4j_learn_indexes_cmd)
 # ALWAYS-9: only register the `assurance` typer app when the feature is
 # enabled, so `graq --help` is byte-identical with the flag off. The flag is
 # a pure env read (`is_dag_enabled()`), decided once at import time.

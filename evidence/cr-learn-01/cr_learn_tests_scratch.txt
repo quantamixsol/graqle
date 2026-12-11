@@ -1,0 +1,78 @@
+HEAD=568a15a3 FULL=568a15a3a905158ea4fc21768996e5dc831ff78b RUN=2026-12-09T16:29:13Z scratch=bolt://localhost:7690
+TESTS=tests/test_connectors/test_neo4j_list_props_cr_learn_01.py tests/test_core/test_keyword_auto_connect_perf.py tests/test_plugins/test_learn_indexes_live_cr_learn_01.py tests/test_plugins/test_learn_latency_cr_learn_01.py tests/test_plugins/test_learn_modes_cr_learn_01.py tests/test_plugins/test_learn_rollback_cr_learn_01.py tests/test_plugins/test_learn_write_through_cr_learn_01.py tests/test_plugins/test_relay04_golden_flag_off.py 
+/home/coord/gq/gates090-44bdaae2/venv/lib/python3.10/site-packages/pytest_asyncio/plugin.py:306: PytestDeprecationWarning: The configuration option "asyncio_default_fixture_loop_scope" is unset.
+The event loop scope for asynchronous fixtures will default to the fixture scope. Future versions of pytest-asyncio will default the loop scope for asynchronous fixtures to "function" scope. Set the default fixture loop scope explicitly in order to avoid unexpected behavior in the future. Valid fixture loop scopes are: "function", "class", "module", "package", "session". Set it to "fixture-scope" to keep the current behavior.
+
+  warnings.warn(PytestDeprecationWarning(_DEFAULT_FIXTURE_LOOP_SCOPE_UNSET))
+============================= test session starts ==============================
+platform linux -- Python 3.10.22, pytest-9.2.0, pluggy-1.7.0 -- /home/coord/gq/gates090-44bdaae2/venv/bin/python
+hypothesis profile 'default'
+rootdir: /home/coord/gq/proof491-568a15a3/src
+configfile: pyproject.toml
+plugins: hypothesis-6.168.5, asyncio-1.5.0, xdist-3.8.0, anyio-4.16.0, env-1.7.1, cov-7.1.0, mock-3.17.0
+asyncio: mode=auto, debug=False, asyncio_default_fixture_loop_scope=None, asyncio_default_test_loop_scope=function
+collecting ... collected 53 items
+
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_string_list_is_persisted PASSED [  1%]
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_tuple_of_strings_is_persisted_as_list PASSED [  3%]
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_empty_or_mixed_lists_are_dropped_fail_closed[value0] PASSED [  5%]
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_empty_or_mixed_lists_are_dropped_fail_closed[value1] PASSED [  7%]
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_empty_or_mixed_lists_are_dropped_fail_closed[value2] PASSED [  9%]
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_empty_or_mixed_lists_are_dropped_fail_closed[value3] PASSED [ 11%]
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_empty_or_mixed_lists_are_dropped_fail_closed[value4] PASSED [ 13%]
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_empty_or_mixed_lists_are_dropped_fail_closed[value5] PASSED [ 15%]
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_empty_or_mixed_lists_are_dropped_fail_closed[value6] PASSED [ 16%]
+tests/test_connectors/test_neo4j_list_props_cr_learn_01.py::test_scalar_properties_still_persisted PASSED [ 18%]
+tests/test_core/test_keyword_auto_connect_perf.py::test_matches_legacy_order_and_cap PASSED [ 20%]
+tests/test_core/test_keyword_auto_connect_perf.py::test_preexisting_edge_prevents_duplicate_either_direction PASSED [ 22%]
+tests/test_core/test_keyword_auto_connect_perf.py::test_stale_edge_id_after_rollback_does_not_suppress_valid_edge PASSED [ 24%]
+tests/test_core/test_keyword_auto_connect_perf.py::test_empty_graph_and_single_node_add_no_edges PASSED [ 26%]
+tests/test_plugins/test_learn_indexes_live_cr_learn_01.py::test_check_does_not_create_then_explicit_command_creates PASSED [ 28%]
+tests/test_plugins/test_learn_latency_cr_learn_01.py::test_check_only_issues_no_create_when_indexes_present PASSED [ 30%]
+tests/test_plugins/test_learn_latency_cr_learn_01.py::test_missing_indexes_warn_and_issue_no_create PASSED [ 32%]
+tests/test_plugins/test_learn_latency_cr_learn_01.py::test_only_one_missing_is_reported PASSED [ 33%]
+tests/test_plugins/test_learn_latency_cr_learn_01.py::test_check_is_cached_once_present PASSED [ 35%]
+tests/test_plugins/test_learn_latency_cr_learn_01.py::test_check_failure_does_not_raise_and_retries_later PASSED [ 37%]
+tests/test_plugins/test_learn_latency_cr_learn_01.py::test_explicit_create_issues_if_not_exists_statements PASSED [ 39%]
+tests/test_plugins/test_learn_latency_cr_learn_01.py::test_explicit_cli_command_calls_create_not_ensure PASSED [ 41%]
+tests/test_plugins/test_learn_latency_cr_learn_01.py::test_learn_on_8k_graph_writes_only_new_node_within_budget PASSED [ 43%]
+tests/test_plugins/test_learn_modes_cr_learn_01.py::test_entity_reply_carries_write_through_fields PASSED [ 45%]
+tests/test_plugins/test_learn_modes_cr_learn_01.py::test_entity_failed_save_rolls_back_new_node PASSED [ 47%]
+tests/test_plugins/test_learn_modes_cr_learn_01.py::test_entity_backend_failure_keeps_preexisting_node PASSED [ 49%]
+tests/test_plugins/test_learn_modes_cr_learn_01.py::test_outcome_lesson_id_is_content_addressed_and_reply_fields PASSED [ 50%]
+tests/test_plugins/test_learn_modes_cr_learn_01.py::test_outcome_same_second_different_lessons_do_not_overwrite PASSED [ 52%]
+tests/test_plugins/test_learn_modes_cr_learn_01.py::test_outcome_invalid_severity_rejected_fail_closed PASSED [ 54%]
+tests/test_plugins/test_learn_modes_cr_learn_01.py::test_outcome_invalid_severity_leaves_edge_weights_unchanged PASSED [ 56%]
+tests/test_plugins/test_learn_modes_cr_learn_01.py::test_outcome_explicit_severity_stored PASSED [ 58%]
+tests/test_plugins/test_learn_modes_cr_learn_01.py::test_outcome_failed_save_rolls_back_lesson PASSED [ 60%]
+tests/test_plugins/test_learn_rollback_cr_learn_01.py::test_failed_entity_save_restores_old_description PASSED [ 62%]
+tests/test_plugins/test_learn_rollback_cr_learn_01.py::test_failed_entity_save_of_new_entity_drops_node PASSED [ 64%]
+tests/test_plugins/test_learn_rollback_cr_learn_01.py::test_rollback_removes_stale_edge_ids_from_neighbours PASSED [ 66%]
+tests/test_plugins/test_learn_rollback_cr_learn_01.py::test_rollback_with_previous_keeps_prior_edges_and_drops_new_ones PASSED [ 67%]
+tests/test_plugins/test_learn_rollback_cr_learn_01.py::test_no_durable_backend_rolls_back_knowledge_node PASSED [ 69%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_id_is_full_content_hash_without_timestamp PASSED [ 71%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_same_second_different_content_does_not_overwrite PASSED [ 73%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_relearn_is_noop_returning_existing_id PASSED [ 75%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_failed_save_rolls_back_node_so_retry_is_not_deduplicated PASSED [ 77%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_tags_persisted_on_node_and_sent_to_backend PASSED [ 79%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_invalid_tags_rejected_fail_closed PASSED [ 81%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_non_string_domain_rejected_fail_closed PASSED [ 83%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_invalid_severity_rejected_fail_closed PASSED [ 84%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_reply_carries_write_through_fields PASSED [ 86%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_backend_failure_returns_recorded_false PASSED [ 88%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_knowledge_with_severity_surfaces_in_lessons_view PASSED [ 90%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_hash_is_legacy_regardless_of_hub_cwd_lease[None] PASSED [ 92%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_hash_is_legacy_regardless_of_hub_cwd_lease[1] PASSED [ 94%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_existing_legacy_node_dedups_flag_on PASSED [ 96%]
+tests/test_plugins/test_learn_write_through_cr_learn_01.py::test_dedup_persisted_reflects_real_state PASSED [ 98%]
+tests/test_plugins/test_relay04_golden_flag_off.py::test_flag_off_outputs_match_base_golden PASSED [100%]
+
+=============================== warnings summary ===============================
+tests/test_plugins/test_relay04_golden_flag_off.py::test_flag_off_outputs_match_base_golden
+  /home/coord/gq/proof491-568a15a3/src/graqle/core/governance_thresholds.py:125: PendingDeprecationWarning: GraqleConfig.from_yaml('graqle.yaml') is being phased out in favour of graqle.config.resolver.resolve_config(). Migrate to   from graqle.config.resolver import resolve_config
+    cfg = GraqleConfig.from_yaml(str(resolve_config().yaml_source))
+  or call resolve_config() / resolve_neo4j() directly. Warning emitted once per call site because GRAQLE_USE_RESOLVER is enabled. Silent when the flag is off.
+    return getattr(loader("graqle.yaml"), "governance", None)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================== 53 passed, 1 warning in 3.87s =========================

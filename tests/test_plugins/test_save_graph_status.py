@@ -35,6 +35,7 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import FrozenInstanceError
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -145,7 +146,7 @@ class TestSaveGraphStatusBranches:
         server._graph_file = str(tmp_path / "graqle.json")
 
         mock_graph = MagicMock()
-        mock_graph.nodes = [{"id": "n1"}, {"id": "n2"}]
+        mock_graph.nodes = {"n1": {"id": "n1"}, "n2": {"id": "n2"}}
         import networkx as nx
         mock_graph.to_networkx.return_value = nx.DiGraph()
 
@@ -236,7 +237,7 @@ class TestSaveGraphStatusBranches:
 
         # Incoming graph with only 10 nodes — 95% shrink
         mock_graph = MagicMock()
-        mock_graph.nodes = [{"id": f"n{i}"} for i in range(10)]
+        mock_graph.nodes = {f"n{i}": {"id": f"n{i}"} for i in range(10)}
         import networkx as nx
         mock_graph.to_networkx.return_value = nx.DiGraph()
 
@@ -329,20 +330,27 @@ class _StubGraph:
     """
 
     def __init__(self) -> None:
-        self.nodes: list[dict] = []
-        self.edges: list[dict] = []
+        self.nodes: dict[str, dict] = {}
+        self.edges: dict[str, SimpleNamespace] = {}
 
     def add_node_simple(self, node_id: str, **kw: object) -> None:
-        self.nodes.append({"id": node_id, **kw})
+        self.nodes[node_id] = {"id": node_id, **kw}
 
     def add_node(self, node: object) -> None:
-        self.nodes.append({"id": getattr(node, "id", "?")})
+        node_id = getattr(node, "id", "?")
+        self.nodes[node_id] = {"id": node_id}
 
     def add_edge_simple(self, src: str, dst: str, **kw: object) -> None:
-        self.edges.append({"source_id": src, "target_id": dst, **kw})
+        eid = f"{src}->{dst}"
+        self.edges[eid] = SimpleNamespace(id=eid, source_id=src, target_id=dst, **kw)
 
     def add_edge(self, edge: object) -> None:
-        self.edges.append({"source_id": getattr(edge, "source_id", "?")})
+        eid = getattr(edge, "id", f"edge-{len(self.edges)}")
+        self.edges[eid] = SimpleNamespace(
+            id=eid,
+            source_id=getattr(edge, "source_id", "?"),
+            target_id=getattr(edge, "target_id", "?"),
+        )
 
     def auto_connect(self, _ids: list) -> int:
         return 0
@@ -393,8 +401,8 @@ class TestHandlerKnowledgeRouting:
         assert response["reason"]
         assert response["mode"] == "knowledge"
         assert response["persistence"] == "NONE"
-        # In-memory graph still got the node
-        assert len(server._graph.nodes) == 1
+        # Nothing durable: the in-memory node is rolled back, not left as a phantom
+        assert len(server._graph.nodes) == 0
 
     def test_collision_surfaces_WRITE_COLLISION(self, tmp_path) -> None:
         server = _server_with_stub_graph(graph_file=str(tmp_path / "g.json"))
