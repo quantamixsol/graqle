@@ -41,7 +41,7 @@ def _learn(s, **kw):
 def test_id_is_full_content_hash_without_timestamp():
     s, g, _ = _server()
     resp = _learn(s, description="rule A", domain="ops")
-    expected = hashlib.sha256("KNOWLEDGEopsrule A".encode()).hexdigest()
+    expected = hashlib.sha256("9:KNOWLEDGE3:ops6:rule A".encode()).hexdigest()
     assert resp["node_id"] == f"knowledge_{expected}"
     assert resp["checksum"] == expected
     assert len(expected) == 64
@@ -140,7 +140,7 @@ def test_knowledge_with_severity_surfaces_in_lessons_view():
 
 
 @pytest.mark.parametrize("flag", [None, "1"])
-def test_hash_is_legacy_regardless_of_hub_cwd_lease(monkeypatch, flag):
+def test_hash_is_length_prefixed_regardless_of_hub_cwd_lease(monkeypatch, flag):
     """B-8: the hub-lease flag no longer changes the content hash."""
     if flag is None:
         monkeypatch.delenv("GRAQLE_HUB_CWD_LEASE", raising=False)
@@ -148,7 +148,7 @@ def test_hash_is_legacy_regardless_of_hub_cwd_lease(monkeypatch, flag):
         monkeypatch.setenv("GRAQLE_HUB_CWD_LEASE", flag)
     s, g, _ = _server()
     a = _learn(s, description="bc", domain="a")
-    assert a["checksum"] == hashlib.sha256(b"KNOWLEDGEabc").hexdigest()
+    assert a["checksum"] == hashlib.sha256(b"9:KNOWLEDGE1:a2:bc").hexdigest()
     assert a["node_id"] == f"knowledge_{a['checksum']}"
 
 
@@ -161,7 +161,7 @@ def test_existing_legacy_node_dedups_flag_on(monkeypatch):
     g.add_node(
         CogniNode(
             id=f"knowledge_{legacy}", label="old", entity_type="KNOWLEDGE",
-            description="old fact", properties={"created": "20260101T000000"},
+            description="old fact", properties={"created": "20260101T000000", "domain": "ops"},
         )
     )
     resp = _learn(s, description="old fact", domain="ops")

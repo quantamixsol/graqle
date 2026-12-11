@@ -52,6 +52,7 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
 from pathlib import Path
+from collections.abc import Callable
 from typing import Any
 
 from graqle.plugins.mcp_session_state import (
@@ -281,11 +282,32 @@ def _relay04_lease_enabled() -> bool:
     return _os.environ.get("GRAQLE_HUB_CWD_LEASE", "").strip().lower() in ("1", "true", "yes", "on")
 
 
-def _learn_content_hash(prefix: str, *parts: str) -> str:
-    """CR-LEARN-01 content hash: the historic un-separated concatenation, so
-    already stored node ids and the relay04 golden are unchanged. The field
-    boundary collision (ab|c vs a|bc) is out of scope here (CR-LEARN-01-B)."""
+def _learn_legacy_hash(prefix: str, *parts: str) -> str:
+    """Historic un-separated concatenation (ab|c and a|bc collide). Kept for
+    the entity reply checksum (relay04 golden) and for legacy dual-read."""
     return hashlib.sha256("".join((prefix, *parts)).encode("utf-8")).hexdigest()
+
+
+def _learn_content_hash(prefix: str, *parts: str) -> str:
+    """CR-LEARN-01-C B-5 content hash: every field is length-prefixed, so the
+    field boundary is unambiguous (ab|c and a|bc hash differently)."""
+    return hashlib.sha256(
+        "".join(f"{len(p)}:{p}" for p in (prefix, *parts)).encode("utf-8")
+    ).hexdigest()
+
+
+def _learn_resolve_checksum(
+    graph: Any, id_prefix: str, new_checksum: str, legacy_checksum: str, fields_match: Callable[[Any], bool]
+) -> str:
+    """Legacy dual-read: a node stored under the old ambiguous id is reused
+    only when its stored fields equal the incoming ones (fail closed: a
+    colliding but different legacy node never absorbs a new lesson)."""
+    if f"{id_prefix}_{new_checksum}" in graph.nodes:
+        return new_checksum
+    legacy = graph.nodes.get(f"{id_prefix}_{legacy_checksum}")
+    if legacy is not None and fields_match(legacy):
+        return legacy_checksum
+    return new_checksum
 
 
 def _review_max_chars() -> int:
@@ -7416,8 +7438,17 @@ class KogniDevServer(PerSessionStateMixin):
                 from graqle.core.node import CogniNode
 
                 ts = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S")
-                # CR-LEARN-01 item 1: content-addressed id, no timestamp.
-                lesson_checksum = _learn_content_hash("LESSON", action, lesson_text)
+                # CR-LEARN-01 item 1 / CR-LEARN-01-C B-5: content-addressed id, no
+                # timestamp; length-prefixed fields; a legacy-id node is reused
+                # (dual-read) only when its stored action+description match.
+                lesson_checksum = _learn_resolve_checksum(
+                    graph,
+                    "lesson",
+                    _learn_content_hash("LESSON", action, lesson_text),
+                    _learn_legacy_hash("LESSON", action, lesson_text),
+                    lambda n: n.properties.get("action") == action
+                    and n.description == lesson_text,
+                )
                 lesson_node_id = f"lesson_{lesson_checksum}"
                 lesson_committed_at = ts
                 severity = _validated_severity
@@ -7607,7 +7638,7 @@ class KogniDevServer(PerSessionStateMixin):
             "recorded": True,
             "mode": "entity",
             "node_id": entity_id,
-            "checksum": _learn_content_hash(
+            "checksum": _learn_legacy_hash(
                 entity_type.upper(), entity_id, description
             ),
             "committed_at": datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%S"),
@@ -7669,7 +7700,14 @@ class KogniDevServer(PerSessionStateMixin):
 
         # CR-LEARN-01 item 1: content-addressed id, no timestamp, no truncation.
         # Re-learning the same lesson is a no-op returning the existing id.
-        checksum = _learn_content_hash("KNOWLEDGE", domain, description)
+        checksum = _learn_resolve_checksum(
+            graph,
+            "knowledge",
+            _learn_content_hash("KNOWLEDGE", domain, description),
+            _learn_legacy_hash("KNOWLEDGE", domain, description),
+            lambda n: n.properties.get("domain") == domain
+            and n.description == description,
+        )
         node_id = f"knowledge_{checksum}"
         existing = graph.nodes.get(node_id)
         if existing is not None:

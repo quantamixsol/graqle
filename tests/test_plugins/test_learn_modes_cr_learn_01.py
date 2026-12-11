@@ -74,7 +74,7 @@ def test_outcome_lesson_id_is_content_addressed_and_reply_fields():
     resp = _outcome(
         s, action="deploy", outcome="failure", components=["c"], lesson="never skip tests"
     )
-    expected = hashlib.sha256("LESSONdeploynever skip tests".encode()).hexdigest()
+    expected = hashlib.sha256("6:LESSON6:deploy16:never skip tests".encode()).hexdigest()
     assert resp["recorded"] is True and resp["persisted"] is True
     assert resp["node_id"] == f"lesson_{expected}" == resp["lesson_node_id"]
     assert resp["checksum"] == expected and resp["committed_at"]
