@@ -35,6 +35,7 @@ from __future__ import annotations
 import asyncio
 import json
 from dataclasses import FrozenInstanceError
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
 import pytest
@@ -145,7 +146,7 @@ class TestSaveGraphStatusBranches:
         server._graph_file = str(tmp_path / "graqle.json")
 
         mock_graph = MagicMock()
-        mock_graph.nodes = [{"id": "n1"}, {"id": "n2"}]
+        mock_graph.nodes = {"n1": {"id": "n1"}, "n2": {"id": "n2"}}
         import networkx as nx
         mock_graph.to_networkx.return_value = nx.DiGraph()
 
@@ -236,7 +237,7 @@ class TestSaveGraphStatusBranches:
 
         # Incoming graph with only 10 nodes — 95% shrink
         mock_graph = MagicMock()
-        mock_graph.nodes = [{"id": f"n{i}"} for i in range(10)]
+        mock_graph.nodes = {f"n{i}": {"id": f"n{i}"} for i in range(10)}
         import networkx as nx
         mock_graph.to_networkx.return_value = nx.DiGraph()
 
@@ -329,20 +330,27 @@ class _StubGraph:
     """
 
     def __init__(self) -> None:
-        self.nodes: list[dict] = []
-        self.edges: list[dict] = []
+        self.nodes: dict[str, dict] = {}
+        self.edges: dict[str, SimpleNamespace] = {}
 
     def add_node_simple(self, node_id: str, **kw: object) -> None:
-        self.nodes.append({"id": node_id, **kw})
+        self.nodes[node_id] = {"id": node_id, **kw}
 
     def add_node(self, node: object) -> None:
-        self.nodes.append({"id": getattr(node, "id", "?")})
+        node_id = getattr(node, "id", "?")
+        self.nodes[node_id] = {"id": node_id}
 
     def add_edge_simple(self, src: str, dst: str, **kw: object) -> None:
-        self.edges.append({"source_id": src, "target_id": dst, **kw})
+        eid = f"{src}->{dst}"
+        self.edges[eid] = SimpleNamespace(id=eid, source_id=src, target_id=dst, **kw)
 
     def add_edge(self, edge: object) -> None:
-        self.edges.append({"source_id": getattr(edge, "source_id", "?")})
+        eid = getattr(edge, "id", f"edge-{len(self.edges)}")
+        self.edges[eid] = SimpleNamespace(
+            id=eid,
+            source_id=getattr(edge, "source_id", "?"),
+            target_id=getattr(edge, "target_id", "?"),
+        )
 
     def auto_connect(self, _ids: list) -> int:
         return 0
@@ -377,23 +385,24 @@ class TestHandlerKnowledgeRouting:
         return json.loads(raw)
 
     def test_neo4j_session_reports_recorded_true_not_collision(self) -> None:
-        """THE HEADLINE BUG: Neo4j-backed session (no JSON file) used to
-        return WRITE_COLLISION. After CR-008 it MUST report
-        ``recorded: True`` with ``persistence: NO_GRAPH_FILE``.
+        """CR-008: a session with no JSON file must not report WRITE_COLLISION.
+
+        LEARN-01 supersedes the old ``recorded: True``: with neither a graph
+        file nor a Neo4j connector (this stub) nothing is durable, so the
+        learn is ``recorded: False`` with ``NO_DURABLE_BACKEND`` — never a
+        phantom collision. The Neo4j-connector success path is covered in
+        ``test_learn_durable_persistence.py``.
         """
         server = _server_with_stub_graph(graph_file=None)
         response = self._call(server)
 
-        assert response["recorded"] is True, (
-            "Neo4j-backed graq_learn must succeed; the in-memory mutation "
-            "already happened and the backend driver persisted it. "
-            f"Got: {response!r}"
-        )
+        assert response["recorded"] is False
+        assert response["error_code"] == "NO_DURABLE_BACKEND"
+        assert response["reason"]
         assert response["mode"] == "knowledge"
-        assert response["persistence"] == "NO_GRAPH_FILE"
-        assert "error_code" not in response
-        # In-memory graph still got the node
-        assert len(server._graph.nodes) == 1
+        assert response["persistence"] == "NONE"
+        # Nothing durable: the in-memory node is rolled back, not left as a phantom
+        assert len(server._graph.nodes) == 0
 
     def test_collision_surfaces_WRITE_COLLISION(self, tmp_path) -> None:
         server = _server_with_stub_graph(graph_file=str(tmp_path / "g.json"))
@@ -450,10 +459,10 @@ class TestHandlerEntityRouting:
             "connects_to": [],
         })
         response = json.loads(asyncio.run(coro))
-        assert response["recorded"] is True
+        # LEARN-01: no graph file and no connector -> not durable.
+        assert response["recorded"] is False
         assert response["mode"] == "entity"
-        assert response["persistence"] == "NO_GRAPH_FILE"
-        assert "error_code" not in response
+        assert response["error_code"] == "NO_DURABLE_BACKEND"
 
 
 class TestHandlerOutcomeRouting:
@@ -471,10 +480,10 @@ class TestHandlerOutcomeRouting:
             "create_lesson": True,
         })
         response = json.loads(asyncio.run(coro))
-        assert response["recorded"] is True
+        # LEARN-01: no graph file and no connector -> not durable.
+        assert response["recorded"] is False
         assert response["mode"] == "outcome"
-        # NO_GRAPH_FILE on Neo4j-backed → persistence reports the status
-        assert response["persistence"] == "NO_GRAPH_FILE"
+        assert response["error_code"] == "NO_DURABLE_BACKEND"
 
 
 # ── 5. Regression guard: WRITE_COLLISION must still appear for the real case ──
@@ -519,7 +528,9 @@ class TestCollisionRegressionGuard:
             "report WRITE_COLLISION just because there is no JSON file. "
             f"Got: {response!r}"
         )
-        assert response["recorded"] is True
+        # LEARN-01: not a collision, but also not durable.
+        assert response["recorded"] is False
+        assert response["error_code"] == "NO_DURABLE_BACKEND"
 
 
 # ── 6. Back-compat coercion: legacy tuple mocks still work ──────────

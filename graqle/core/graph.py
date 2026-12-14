@@ -3053,17 +3053,27 @@ class Graqle:
             if len(new_words) < 2:
                 continue
 
+            # Neighbour set built once per new node (O(degree)) instead of a
+            # full edge scan per candidate. Ids missing from self.edges
+            # (stale lists after rollback) are ignored.
+            connected: set[str] = set()
+            for eid in (*new_node.incoming_edges, *new_node.outgoing_edges):
+                edge = self.edges.get(eid)
+                if edge is not None:
+                    connected.add(edge.source_id)
+                    connected.add(edge.target_id)
+
             for nid, node in self.nodes.items():
                 if nid == new_id or not node.description:
                     continue
-                existing = self.get_edges_between(new_id, nid)
-                if existing:
+                if nid in connected:
                     continue
 
                 node_words = set(node.description.lower().split()) - stopwords
                 overlap = new_words & node_words
                 if len(overlap) >= 3:
                     self.add_edge_simple(new_id, nid, relation="RELATED_TO")
+                    connected.add(nid)
                     edges_added += 1
                     if edges_added >= max_edges:
                         return edges_added
