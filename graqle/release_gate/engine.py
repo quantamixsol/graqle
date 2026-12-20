@@ -76,9 +76,22 @@ class ReleaseGateEngine:
         self,
         review_provider: ReviewProvider,
         prediction_provider: PredictionProvider,
+        provider_timeout_seconds: Optional[float] = None,
     ) -> None:
         self._review = review_provider
         self._predict = prediction_provider
+        # Per-provider timeout. Invalid / non-positive / non-finite values
+        # fall back to the module default (never disable the timeout).
+        timeout = _PROVIDER_TIMEOUT_SECONDS
+        if (
+            provider_timeout_seconds is not None
+            and not isinstance(provider_timeout_seconds, bool)
+            and isinstance(provider_timeout_seconds, (int, float))
+            and math.isfinite(provider_timeout_seconds)
+            and provider_timeout_seconds > 0
+        ):
+            timeout = float(provider_timeout_seconds)
+        self._timeout = timeout
 
     async def gate(
         self,
@@ -146,7 +159,7 @@ class ReleaseGateEngine:
         try:
             review_raw = await asyncio.wait_for(
                 self._review.review(diff, focus="correctness"),
-                timeout=_PROVIDER_TIMEOUT_SECONDS,
+                timeout=self._timeout,
             )
         except asyncio.TimeoutError:
             return self._fallback_verdict(effective_target, reason="review_timeout")
@@ -167,7 +180,7 @@ class ReleaseGateEngine:
         try:
             prediction_raw = await asyncio.wait_for(
                 self._predict.predict(diff, effective_target),
-                timeout=_PROVIDER_TIMEOUT_SECONDS,
+                timeout=self._timeout,
             )
         except asyncio.TimeoutError:
             return self._fallback_verdict(effective_target, reason="prediction_timeout")

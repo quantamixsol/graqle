@@ -16,6 +16,7 @@
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from unittest.mock import MagicMock, patch
 
@@ -93,6 +94,8 @@ def _build_mock_graph() -> MagicMock:
     graph.add_node_simple = MagicMock()
     graph.add_edge_simple = MagicMock()
     graph.auto_connect = MagicMock(return_value=2)
+    # CR-LEARN-01 item 4: learn uses the keyword (no-embedding) method.
+    graph.semantic_auto_connect = MagicMock(return_value=2)
     graph.add_node = MagicMock()
     graph.add_edge = MagicMock()
     graph.get_edges_between = MagicMock(return_value=[])
@@ -263,7 +266,8 @@ class TestLearnKnowledgeMode:
         assert data["recorded"] is True
         assert data["mode"] == "knowledge"
         assert data["domain"] == "brand"
-        assert "knowledge_brand_" in data["node_id"]
+        # CR-LEARN-01: content-addressed id (full sha256, no timestamp)
+        assert re.fullmatch(r"knowledge_[0-9a-f]{64}", data["node_id"])
 
         server._graph.add_node_simple.assert_called_once()
         call_args = server._graph.add_node_simple.call_args
