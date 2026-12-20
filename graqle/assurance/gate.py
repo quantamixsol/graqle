@@ -315,6 +315,9 @@ class GateComponents:
     escalation: Any = None  # .route(DagVerdict, candidate, ctx) -> DagVerdict   (PR-015c)
     audit: Callable[[dict[str, Any]], None] | None = None
     emitter: Any = None  # .append(kind=, subject_id=, payload=)
+    # (candidate, ctx) -> object with .outcome in PERMIT|DENY|HOLD. Consulted only
+    # when the gate's decision_layer switch is "graph".
+    decision_layer: Callable[[GateCandidate, EvaluationContext], Any] | None = None
 
 
 @dataclass(frozen=True)
@@ -423,7 +426,10 @@ class DecisionAssuranceGate:
         combinator: str = "max",
         private_combinator: Callable[[float, float], float] | None = None,
         clock: Callable[[], datetime] | None = None,
+        decision_layer: str = "off",
     ) -> None:
+        if decision_layer not in ("off", "graph"):
+            raise ValueError("decision_layer must be 'off' or 'graph'")
         if isinstance(max_retry_budget, bool) or max_retry_budget < 1:
             raise ValueError("max_retry_budget must be a positive integer")
         if combinator == "private" and private_combinator is None:
@@ -435,6 +441,7 @@ class DecisionAssuranceGate:
         self._combinator = combinator
         self._private = private_combinator
         self._clock = clock or (lambda: datetime.now(timezone.utc))
+        self._layer_mode = decision_layer
 
     def evaluate(self, candidate: GateCandidate, ctx: EvaluationContext) -> DagVerdict:
         """Never raises: any failure here returns an ESCALATE verdict."""
@@ -568,6 +575,11 @@ class DecisionAssuranceGate:
         )
         dv = DagVerdict(verdict, "v_" + uuid.uuid4().hex, fp, tier, f"{rule_id}: {outcome.value}")
 
+        if self._layer_mode == "graph":
+            # Imported only here: with the switch off the bridge module never loads.
+            from graqle.assurance.decision_layer.bridge import apply_decision_layer
+
+            dv = apply_decision_layer(dv, self._c.decision_layer, candidate, ctx)
         if dv.outcome is GateOutcome.REPLAN:
             dv = self._replan(dv, ctx)
         if dv.outcome is GateOutcome.ESCALATE:

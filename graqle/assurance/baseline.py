@@ -131,7 +131,13 @@ class BaselineAdmissionGate:
         recorder: Any,
         routing: BaselineRoutingSettings,
         clock: Callable[[], datetime] | None = None,
+        layer_stage: Callable[[GateCandidate, EvaluationContext], Any] | None = None,
+        layer_mode: str = "off",
     ) -> None:
+        if layer_mode not in ("off", "graph"):
+            raise ValueError("layer_mode must be 'off' or 'graph'")
+        self._layer_stage = layer_stage
+        self._layer_mode = layer_mode
         self._registry = registry
         self._settings = settings
         self._recorder = recorder
@@ -187,9 +193,24 @@ class BaselineAdmissionGate:
 
         errors: list[str] = []
         codes = list(dict.fromkeys(codes))
+        rule_id = BASELINE_RULE_ID
+        if self._layer_mode == "graph":
+            # Imported only here: with the switch off the bridge module never loads. The layer
+            # can only tighten; a hard-gate REJECT/HOLD is never lifted (non-compensatory).
+            from graqle.assurance.decision_layer.bridge import combine_outcome
+
+            outcome, rule_id, codes, layer_errors, layer_label = combine_outcome(
+                outcome, rule_id, codes, self._layer_stage, candidate, ctx
+            )
+            errors.extend(layer_errors)
+        else:
+            layer_label = None
         passed_all = bool(results) and not failed
         try:
-            self._record(candidate, ctx, tier, now, results, outcome, codes, impact_zero, passed_all)
+            self._record(
+                candidate, ctx, tier, now, results, outcome, codes, impact_zero, passed_all,
+                layer_label,
+            )
         except Exception as exc:  # the event is the audit trail: no event, no EXECUTE
             reason = getattr(exc, "reason_code", type(exc).__name__)
             logger.error("DAG baseline provenance write failed: %s", reason)
@@ -207,16 +228,16 @@ class BaselineAdmissionGate:
                     "hard_gates": {r.rule_id: r.passed for r in results},
                 }
             ),
-            rule_id=BASELINE_RULE_ID,
+            rule_id=rule_id,
             rule_version=RULE_VERSION_ROUTE,
             config_version=self._config_version,
-            decisive_conditions=[BASELINE_RULE_ID],
+            decisive_conditions=[rule_id],
         )
         verdict = GateVerdict(
             outcome=outcome,
             reason_codes=codes,
             hard_gate_results=[HardGateResultRef.from_result(r) for r in results],
-            decisive_rule=BASELINE_RULE_ID,
+            decisive_rule=rule_id,
             evaluation_errors=errors,
             determinism_record=record,
             evaluated_at=now,
@@ -224,9 +245,9 @@ class BaselineAdmissionGate:
         return DagVerdict(
             verdict,
             "v_" + uuid.uuid4().hex,
-            fingerprint(BASELINE_RULE_ID, codes, ()),
+            fingerprint(rule_id, codes, ()),
             tier,
-            f"{BASELINE_RULE_ID}: {outcome.value}",
+            f"{rule_id}: {outcome.value}",
         )
 
     def _record(
@@ -240,6 +261,7 @@ class BaselineAdmissionGate:
         codes: list[str],
         impact_zero: bool,
         passed_all: bool,
+        layer_label: str | None = None,
     ) -> None:
         hold_code = NO_EVIDENCE_CODE if NO_EVIDENCE_CODE in codes else "NONE"
         refs = [
@@ -258,6 +280,8 @@ class BaselineAdmissionGate:
             "dependency_nodes:NONE",
             "freshness:CURRENT",
         ]
+        if layer_label is not None:  # layer off: the record is unchanged
+            refs += [f"layer_mode:{self._layer_mode}", f"layer_verdict:{layer_label}"]
         self._recorder.record(
             event_type=EventType.DECISION_GATE_EVALUATED,
             actor=Actor(

@@ -110,8 +110,12 @@ class TestBlockBadSignature:
         token = _mint(rsa_keypair, kid, issuer_url, minimal_issue_request_kwargs)
         # Flip one byte in the signature segment
         header_b64, payload_b64, sig_b64 = token.split(".")
-        # Swap first two characters of signature
-        tampered_sig = sig_b64[1] + sig_b64[0] + sig_b64[2:]
+        # Replace the first character with a different one. (Swapping the first two
+        # characters was a no-op whenever they were equal, which made this test flaky:
+        # the signature is random, so the "tampered" token was then still valid.)
+        replacement = "B" if sig_b64[0] == "A" else "A"
+        tampered_sig = replacement + sig_b64[1:]
+        assert tampered_sig != sig_b64
         tampered = f"{header_b64}.{payload_b64}.{tampered_sig}"
         result = validate_pct(tampered, public_key_resolver=public_key_resolver)
         assert result.decision == "BLOCK"

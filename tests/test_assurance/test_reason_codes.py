@@ -139,7 +139,7 @@ class TestGrammarFuzz:
         # The regex is the single source of truth; this asserts no other
         # acceptance path exists.
         expected = bool(
-            re.match(r"^DAG-(HG0[1-7]|CV|TR|PV|RP)-[A-Z0-9_-]{2,48}$", raw)
+            re.match(r"^DAG-(HG0[1-7]|CV|TR|PV|RP|RT)-[A-Z0-9_-]{2,48}$", raw)
         )
         assert bool(CODE_PATTERN.match(raw)) is expected
 

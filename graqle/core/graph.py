@@ -11,6 +11,7 @@
 from __future__ import annotations
 
 import asyncio
+import contextvars
 import copy
 import logging
 from collections import defaultdict
@@ -31,6 +32,13 @@ from graqle.core.types import (
 )
 
 logger = logging.getLogger("graqle")
+
+# Hard per-context ceiling on activated nodes. When set (e.g. by the release
+# gate) areason() applies it AFTER its adaptive max_nodes scaling, so a
+# configured activation.max_nodes cannot be raised past it. None = no cap.
+ACTIVATION_NODE_CAP: contextvars.ContextVar[int | None] = contextvars.ContextVar(
+    "graqle_activation_node_cap", default=None
+)
 
 
 # ── CR-010.R6: change-based chunk rebuild ────────────────────
@@ -1960,6 +1968,9 @@ class Graqle:
             "/" in nid for nid in list(self.nodes.keys())[:100]
         )
         configured_max = self.config.activation.max_nodes
+        # Adaptive scaling and the gate node cap only apply to this call; the
+        # shared config value is restored once activation has run.
+        _saved_max_nodes = configured_max
         if is_multi_project and configured_max < 50:
             # Multi-repo graphs need more nodes for cross-cutting queries
             self.config.activation.max_nodes = max(configured_max, 50)
@@ -1974,15 +1985,24 @@ class Graqle:
                 "Large single-repo graph: capping activation max_nodes to 50"
             )
 
+        node_cap = ACTIVATION_NODE_CAP.get()
+        if node_cap is not None and self.config.activation.max_nodes > node_cap:
+            self.config.activation.max_nodes = node_cap
+
         # 0. Query reformulation query = self._reformulate_query(query, context=context)
 
         # 1. Activate subgraph
         relevance_scores: dict[str, float] | None = None
-        if node_ids is None:
-            node_ids = self._activate_subgraph(query, strategy)
-            # Capture relevance scores for confidence calibration (Bug 18)
-            if self._activator is not None and hasattr(self._activator, "last_relevance"):
-                relevance_scores = self._activator.last_relevance
+        try:
+            if node_ids is None:
+                node_ids = self._activate_subgraph(query, strategy)
+                # Capture relevance scores for confidence calibration (Bug 18)
+                if self._activator is not None and hasattr(self._activator, "last_relevance"):
+                    relevance_scores = self._activator.last_relevance
+        finally:
+            self.config.activation.max_nodes = _saved_max_nodes
+        if node_cap is not None:
+            node_ids = node_ids[:node_cap]
 
         # Filter stale node IDs from embedding cache (Bug: dangling cache refs)
         node_ids = [nid for nid in node_ids if nid in self.nodes]
@@ -3033,17 +3053,27 @@ class Graqle:
             if len(new_words) < 2:
                 continue
 
+            # Neighbour set built once per new node (O(degree)) instead of a
+            # full edge scan per candidate. Ids missing from self.edges
+            # (stale lists after rollback) are ignored.
+            connected: set[str] = set()
+            for eid in (*new_node.incoming_edges, *new_node.outgoing_edges):
+                edge = self.edges.get(eid)
+                if edge is not None:
+                    connected.add(edge.source_id)
+                    connected.add(edge.target_id)
+
             for nid, node in self.nodes.items():
                 if nid == new_id or not node.description:
                     continue
-                existing = self.get_edges_between(new_id, nid)
-                if existing:
+                if nid in connected:
                     continue
 
                 node_words = set(node.description.lower().split()) - stopwords
                 overlap = new_words & node_words
                 if len(overlap) >= 3:
                     self.add_edge_simple(new_id, nid, relation="RELATED_TO")
+                    connected.add(nid)
                     edges_added += 1
                     if edges_added >= max_edges:
                         return edges_added

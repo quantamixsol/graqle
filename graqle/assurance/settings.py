@@ -253,6 +253,11 @@ class DagSettings(BaseSettings):
     escalation_role: str = "lead"                         # must be a core.rbac.ROLE_PERMISSIONS key
     escalation_sla_minutes: int = Field(default=240, gt=0)  # operational safe default
 
+    # ── graph decision layer switch ───────────────────────────────────
+    # "graph" (default, DAG-WIRE-01): the gate consults the layer; with no provider configured
+    # it answers NOT_APPLICABLE. One opt-out line: decision_layer = off (the layer is never imported).
+    decision_layer: Literal["off", "graph"] = "graph"
+
     # ── CR-016 / CR-017 ontology + propagation ────────────────────────────
     ontology_shapes_path: str | None = None
     prov_export_enabled: bool = False
@@ -716,6 +721,10 @@ def _config_version_payload(settings: DagSettings) -> dict[str, Any]:
     # (the KEY) never enters it either. Everything else non-secret is in clear.
     excluded = SECRET_VALUED_FIELDS | PATH_FIELDS | {"config_salt", "config_salt_previous"}
     public = {k: v for k, v in dumped.items() if k not in excluded}
+    # The switch enters the fingerprint only when it is on, so the OFF
+    # configuration keeps its pre-existing config_version byte for byte.
+    if public.get("decision_layer") == "off":
+        del public["decision_layer"]
     secret_items = {
         k: dumped[k] for k in sorted(SECRET_VALUED_FIELDS) if dumped.get(k) is not None
     }

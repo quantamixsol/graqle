@@ -437,3 +437,33 @@ def neo4j_import_cmd(
                 connector.close()
             except Exception:
                 pass
+
+
+def neo4j_learn_indexes_cmd() -> None:
+    """Create the CogniNode id constraint and entity_type index graq_learn relies on.
+
+    The learn path only checks for these (SHOW CONSTRAINTS / SHOW INDEXES) and
+    warns when missing; this is the explicit command that creates them.
+    Idempotent (IF NOT EXISTS). Reads NEO4J_URI / NEO4J_USERNAME / NEO4J_PASSWORD.
+    """
+    try:
+        connector = _get_connector()
+    except ImportError:
+        console.print("[red]✗ neo4j driver not installed.[/red]")
+        console.print("  Run: pip install graqle[neo4j]")
+        raise typer.Exit(1)
+    try:
+        if not connector.validate():
+            console.print("[red]✗ Neo4j connection failed.[/red]")
+            raise typer.Exit(1)
+        try:
+            connector.create_learn_indexes()
+        except Exception as exc:  # noqa: BLE001
+            console.print(f"[red]✗ Index creation failed: {type(exc).__name__}[/red]")
+            raise typer.Exit(1)
+        console.print("[green]✓ Learn indexes ready.[/green]")
+    finally:
+        try:
+            connector.close()
+        except Exception:
+            pass
